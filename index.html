@@ -164,18 +164,30 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
 .rbtns .primary{background:var(--c);color:#fff}
 
 /* stickers */
-.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-.sticker{background:var(--card);border-radius:20px;min-height:136px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 0 rgba(74,59,42,.1);padding:10px 8px}
-.sticker .e{font-size:56px;line-height:1.1}
-.sticker .n{font-size:clamp(15px,4.8vw,18px);font-weight:800;text-align:center;line-height:1.35;display:flex;flex-direction:column;align-items:center}
-.sticker .sl{white-space:nowrap} /* 1行ずつ きめた ところで だけ 改行する */
+/* スマホ たてでは 3れつ。100こ ちかく あるので 1まいを ちいさめに する */
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sticker{background:var(--card);border-radius:18px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 4px 0 rgba(74,59,42,.1);padding:10px 3px 8px;min-width:0}
+.sticker .e{font-size:44px;line-height:1.1}
+.sticker .n{font-size:clamp(12px,3.7vw,16px);font-weight:800;text-align:center;line-height:1.3;display:flex;flex-direction:column;align-items:center}
+.stitle{display:flex;align-items:baseline;justify-content:center;gap:12px;font-size:26px;margin:0}
+.stitle .scount{font-size:20px;color:var(--subink)}
+.stabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stab{flex-direction:column;gap:0;min-height:76px;padding:6px 8px;font-size:20px;line-height:1.2;opacity:.6}
+.stab.on{opacity:1;background:#FFF0D6;box-shadow:0 5px 0 rgba(74,59,42,.14),inset 0 0 0 3px #FFB000}
+.stab .ste{font-size:26px;line-height:1.1}
+.stab .stc{font-size:15px;color:var(--subink)}
+.sghead{display:flex;align-items:center;gap:8px;margin:6px 2px -2px;font-size:24px}
+.sghead i{flex:1;height:3px;border-radius:3px;background:var(--line)}
+.sghead b{font-size:15px;color:var(--subink)}
+.sticker .sl{text-wrap:balance;max-width:100%} /* 1行ずつ きめた ところで 改行する。はいりきらない ときだけ くうはくで おりかえす */
+.sticker .sw1{display:inline-block;white-space:nowrap}
 .sticker.no .e{filter:brightness(0);opacity:.15}
 /* シールの え：けいさんの きごう（いろの まる）と、みぎうえの かずの ふだ */
 .sico{position:relative;display:inline-block;line-height:1}
 .ssym{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;border-radius:50%;color:#fff;font-weight:900;font-size:.72em;line-height:1;box-shadow:inset 0 -.12em 0 rgba(0,0,0,.15)}
-.sbadge{position:absolute;top:-.12em;right:-.42em;min-width:1.5em;height:1.5em;padding:0 .35em;border-radius:999px;background:var(--ink);color:#fff;font-size:.34em;font-weight:900;line-height:1.5em;text-align:center;white-space:nowrap;box-shadow:0 2px 0 rgba(74,59,42,.2)}
-.sticker.no .n{color:var(--muted);font-size:24px}
-.scount{text-align:center;font-size:22px;font-weight:800}
+.sbadge{position:absolute;top:-.2em;left:62%;min-width:1.5em;height:1.5em;padding:0 .35em;border-radius:999px;background:var(--ink);color:#fff;font-size:.32em;font-weight:900;line-height:1.5em;text-align:center;white-space:nowrap;box-shadow:0 2px 0 rgba(74,59,42,.2)}
+.sbadge.long{font-size:.26em;padding:0 .3em} /* 4けたの ふだは すこし ちいさく */
+.sticker.no .n{color:var(--muted);font-size:20px}
 
 /* calendar */
 .calhead{display:flex;align-items:center;justify-content:space-between}
@@ -240,6 +252,10 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
 #toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-160%);background:#fff;border-radius:22px;padding:12px 22px;font-size:22px;line-height:1.4;font-weight:900;box-shadow:0 8px 24px rgba(74,59,42,.25);z-index:50;display:flex;align-items:center;gap:10px;transition:transform .35s cubic-bezier(.2,1.4,.4,1);width:max-content;max-width:92vw;pointer-events:none}
 #toast.show{transform:translate(-50%,0)}
 #toast .te{font-size:38px}
+/* まとめて わたす ときは、えの ならびと ことばを 2だんに する */
+#toast.many{flex-direction:column;gap:4px;padding:12px 18px}
+#toast .tmany{display:flex;align-items:center;gap:24px;font-size:36px;padding-top:6px}
+#toast .tmore{font-size:22px;font-weight:900;color:var(--subink)}
 #modal{position:fixed;inset:0;background:rgba(74,59,42,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
 #modal.show{display:flex}
 .mbox{background:var(--bg);border-radius:30px;padding:24px 20px;max-width:420px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;animation:pop .35s}
@@ -260,6 +276,7 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
   .opgrid{grid-template-columns:repeat(4,1fr)}
   .optile{min-height:200px}
   .chara{font-size:140px}
+  .sgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 /* タブレットの 横向き：左右 2れつに して、スクロール しなくても 見えるように する */
 @media (orientation:landscape) and (min-width:900px){
@@ -282,6 +299,8 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
   .scr-result .result > *{grid-column:1}
   .scr-result .result > .rbtns{grid-column:2;grid-row:1/span 8;align-self:center}
   .calgrid .d{aspect-ratio:auto;min-height:60px}
+  .sgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+  .sticker .n{font-size:15px}
 }
 @media (max-height:640px){
   .chara{font-size:88px}
@@ -471,35 +490,85 @@ const STAGES = [
 const PRAISE = ['せいかい！', 'すごい！', 'やったね！', 'ばっちり！', 'いいね！', 'さすが！'];
 // n の「／」は シールの なまえを 改行する いち（ほかの ところでは 改行しない）
 // e＝え（アプリの なかで おなじ いみに つかっている えに そろえる）、op＝けいさんの きごうと いろで かく、b＝えの みぎうえの かずの ふだ
-// id は かえない（あつめた シールの きろくに つかう）
+// id は かえない（あつめた シールの きろくに つかう）。bc＝ふだの いろ（けいさんの いろ）、g＝グループ
+// ok＝もらえる じょうけん（d＝ほぞんデータ）
+const cnt = d => d.progress.counters;
+// けいさんごとの せいかいの かず（おさらいを のぞく、ぜんぶの だんかいの ごうけい）
+const opCorrect = (d, op) => [1, 2, 3, 4, 5].reduce((t, lv) => t + ((d.progress.stats[op + '-' + lv] || {}).correct | 0), 0);
+// シールちょうの ページ（0＝けいさん、1＝まいにち）と、グループの みだしの え
+const SPAGES = [{e: '✏️', n: 'けいさん'}, {e: '📅', n: 'まいにち'}];
+const SGROUPS = [
+  {id: 'correct', page: 0, e: '🌱'}, {id: 'op', page: 0, e: '<span class="ssym" style="background:var(--add)">＋</span> <span class="ssym" style="background:var(--sub)">−</span>'}, {id: 'level', page: 0, e: '🔓'},
+  {id: 'streak', page: 0, e: '🔥'}, {id: 'perfect', page: 0, e: '💯'},
+  {id: 'review', page: 1, e: '🔁'}, {id: 'mission', page: 1, e: '🌸'}, {id: 'day', page: 1, e: '📅'},
+  {id: 'month', page: 1, e: '🎍'}, {id: 'star', page: 1, e: '⭐'}, {id: 'piyo', page: 1, e: '🐣'}, {id: 'play', page: 1, e: '🔢'}
+];
 const STICKERS = [
-  {id: 'first',    e: '🌱',             n: 'はじめての／せいかい',     ok: d => d.progress.counters.totalCorrect >= 1},
-  {id: 'perfect',  e: '💯',             n: '10もん ぜんぶ／せいかい', ok: d => d.progress.counters.perfect >= 1},
-  {id: 'add',      op: 'add',           n: 'たしざん／デビュー',       ok: d => d.progress.counters.rounds.add >= 1},
-  {id: 'sub',      op: 'sub',           n: 'ひきざん／デビュー',       ok: d => d.progress.counters.rounds.sub >= 1},
-  {id: 'mul',      op: 'mul',           n: 'かけざん／デビュー',       ok: d => d.progress.counters.rounds.mul >= 1},
-  {id: 'div',      op: 'div',           n: 'わりざん／デビュー',       ok: d => d.progress.counters.rounds.div >= 1},
-  {id: 'input',    e: '🔢',             n: 'すうじを いれて／あそんだ', ok: d => d.progress.counters.inputRounds >= 1},
-  {id: 'streak5',  e: '🔥', b: '5',     n: '5もん れんぞく／せいかい', ok: d => d.progress.counters.maxStreak >= 5},
-  {id: 'streak10', e: '🔥', b: '10',    n: '10もん れんぞく／せいかい', ok: d => d.progress.counters.maxStreak >= 10},
-  {id: 'review5',  e: '🔁', b: '5',     n: 'おさらい 5もん／せいかい', ok: d => d.progress.counters.reviewCorrect >= 5},
-  {id: 'mission',  e: '🌸',             n: 'おやくそく／ぜんぶ できた', ok: d => d.progress.counters.missionAll >= 1},
-  {id: 'mission5', e: '🌸', b: '5',     n: 'おやくそく ぜんぶ／5かい', ok: d => d.progress.counters.missionAll >= 5},
-  {id: 'day3',     e: '📅', b: '3',     n: '3にち／あそんだ',          ok: d => d.progress.playDays.length >= 3},
-  {id: 'day7',     e: '📅', b: '7',     n: '7にち／あそんだ',          ok: d => d.progress.playDays.length >= 7},
-  {id: 'day14',    e: '📅', b: '14',    n: '14にち／あそんだ',         ok: d => d.progress.playDays.length >= 14},
-  {id: 'day30',    e: '📅', b: '30',    n: '30にち／あそんだ',         ok: d => d.progress.playDays.length >= 30},
-  {id: 'star100',  e: '⭐', b: '100',   n: 'ほし／100こ',             ok: d => d.progress.stars >= 100},
-  {id: 'star300',  e: '🌟', b: '300',   n: 'ほし／300こ',             ok: d => d.progress.stars >= 300},
-  {id: 'lv3',      e: '🔓', b: '★3',    n: 'だんかい3／ひらいた',       ok: d => OP_KEYS.some(k => d.progress.unlocked[k] >= 3)},
-  {id: 'lv5',      e: '🏆', b: '★5',    n: 'だんかい5／ひらいた',       ok: d => OP_KEYS.some(k => d.progress.unlocked[k] >= 5)}
+  // ① せいかいの ごうけい
+  {g: 'correct', id: 'first',    e: '🌱',             n: 'はじめての／せいかい',     ok: d => d.progress.counters.totalCorrect >= 1},
+  ...[['🌿', 10], ['☘️', 50], ['🌷', 100], ['🌻', 300], ['🪴', 500], ['🌳', 1000], ['🌳', 2000], ['🌳', 3000]]
+    .map(([e, x]) => ({g: 'correct', id: 'c' + x, e, b: String(x), n: 'せいかい／' + x + 'もん', ok: d => cnt(d).totalCorrect >= x})),
+  // ② けいさんごと（たしざん・ひきざん。かけざん・わりざんは デビューだけ）
+  ...['add', 'sub'].flatMap(op => [
+    {g: 'op', id: op, op, n: OPS[op].name + '／デビュー', ok: d => d.progress.counters.rounds[op] >= 1},
+    ...[50, 100, 300, 1000].map(x => ({g: 'op', id: op + x, op, b: String(x), n: OPS[op].name + '／' + x + 'もん せいかい', ok: d => opCorrect(d, op) >= x}))
+  ]),
+  {g: 'op', id: 'mul',      op: 'mul',           n: 'かけざん／デビュー',       ok: d => d.progress.counters.rounds.mul >= 1},
+  {g: 'op', id: 'div',      op: 'div',           n: 'わりざん／デビュー',       ok: d => d.progress.counters.rounds.div >= 1},
+  // ③ だんかい
+  ...['add', 'sub'].flatMap(op => [2, 3, 4, 5].map(lv => ({g: 'level', id: op + 'lv' + lv, op, b: '★' + lv, n: OPS[op].name + '／だんかい' + lv + ' ひらいた', ok: d => d.progress.unlocked[op] >= lv}))),
+  {g: 'level', id: 'lv3',      e: '🔓', b: '★3',    n: 'だんかい3／ひらいた',       ok: d => OP_KEYS.some(k => d.progress.unlocked[k] >= 3)},
+  {g: 'level', id: 'lv5',      e: '🏆', b: '★5',    n: 'だんかい5／ひらいた',       ok: d => OP_KEYS.some(k => d.progress.unlocked[k] >= 5)},
+  // ④ れんぞく せいかい
+  {g: 'streak', id: 'streak5',  e: '🔥', b: '5',     n: '5もん れんぞく／せいかい', ok: d => d.progress.counters.maxStreak >= 5},
+  {g: 'streak', id: 'streak10', e: '🔥', b: '10',    n: '10もん れんぞく／せいかい', ok: d => d.progress.counters.maxStreak >= 10},
+  // ⑤ ぜんぶ せいかい
+  {g: 'perfect', id: 'perfect',  e: '💯',             n: '10もん ぜんぶ／せいかい', ok: d => d.progress.counters.perfect >= 1},
+  ...[5, 10, 30, 50].map(x => ({g: 'perfect', id: 'perfect' + x, e: '💯', b: String(x), n: 'ぜんぶ せいかい／' + x + 'かい', ok: d => cnt(d).perfect >= x})),
+  ...['add', 'sub'].flatMap(op => [1, 2, 3, 4, 5].map(lv => ({g: 'perfect', id: op + 'pf' + lv, e: '💯', b: '★' + lv, bc: op, n: OPS[op].name + '★' + lv + '／ぜんぶ せいかい',
+    ok: d => ((d.progress.stats[op + '-' + lv] || {}).best || 0) >= 1}))),   // best＝その だんかいで いちばん よかった かいの せいかいの わりあい
+  // ⑥ おさらい
+  {g: 'review', id: 'review1',  e: '🔁',             n: 'はじめての／おさらい', ok: d => cnt(d).reviewCorrect >= 1},
+  {g: 'review', id: 'review5',  e: '🔁', b: '5',     n: 'おさらい 5もん／せいかい', ok: d => d.progress.counters.reviewCorrect >= 5},
+  ...[20, 50, 100].map(x => ({g: 'review', id: 'review' + x, e: '🔁', b: String(x), n: 'おさらい ' + x + 'もん／せいかい', ok: d => cnt(d).reviewCorrect >= x})),
+  // ⑦ おやくそく
+  {g: 'mission', id: 'mission',  e: '🌸',             n: 'おやくそく／ぜんぶ できた', ok: d => d.progress.counters.missionAll >= 1},
+  {g: 'mission', id: 'mission5', e: '🌸', b: '5',     n: 'おやくそく ぜんぶ／5かい', ok: d => d.progress.counters.missionAll >= 5},
+  ...[10, 30, 50, 100].map(x => ({g: 'mission', id: 'mission' + x, e: '🌸', b: String(x), n: 'おやくそく ぜんぶ／' + x + 'かい', ok: d => cnt(d).missionAll >= x})),
+  // ⑧ あそんだ日
+  {g: 'day', id: 'day3',     e: '📅', b: '3',     n: '3にち／あそんだ',          ok: d => d.progress.playDays.length >= 3},
+  {g: 'day', id: 'day7',     e: '📅', b: '7',     n: '7にち／あそんだ',          ok: d => d.progress.playDays.length >= 7},
+  {g: 'day', id: 'day14',    e: '📅', b: '14',    n: '14にち／あそんだ',         ok: d => d.progress.playDays.length >= 14},
+  {g: 'day', id: 'day30',    e: '📅', b: '30',    n: '30にち／あそんだ',         ok: d => d.progress.playDays.length >= 30},
+  ...[50, 100].map(x => ({g: 'day', id: 'day' + x, e: '📅', b: String(x), n: x + 'にち／あそんだ', ok: d => d.progress.playDays.length >= x})),
+  // ⑨ きせつ（その つきに あそんだ）
+  ...['🎍', '⛄', '🎎', '🎒', '🎏', '☔', '🎋', '🍉', '🎑', '🎃', '🍁', '🎄']
+    .map((e, i) => ({g: 'month', id: 'm' + (i + 1), e, n: (i + 1) + 'がつに／あそんだ',
+      ok: d => d.progress.playDays.some(day => +String(day).slice(5, 7) === i + 1)})),   // playDays は "2026-11-07" の かたち
+  // ⑩ ほし
+  {g: 'star', id: 'star50',   e: '⭐', b: '50',    n: 'ほし／50こ', ok: d => d.progress.stars >= 50},
+  {g: 'star', id: 'star100',  e: '⭐', b: '100',   n: 'ほし／100こ',             ok: d => d.progress.stars >= 100},
+  {g: 'star', id: 'star300',  e: '🌟', b: '300',   n: 'ほし／300こ',             ok: d => d.progress.stars >= 300},
+  ...[['🌟', 500], ['🌠', 1000], ['🌠', 2000], ['🌌', 3000], ['🌌', 5000]]
+    .map(([e, x]) => ({g: 'star', id: 'star' + x, e, b: String(x), n: 'ほし／' + x + 'こ', ok: d => d.progress.stars >= x})),
+  // ⑪ ぴよの せいちょう（STAGES の 2ばんめから）
+  ...STAGES.slice(1).map((s, i) => ({g: 'piyo', id: 'piyo' + (i + 1), e: s.e, n: s.n + 'に／なった', ok: d => d.progress.stars >= s.min})),
+  // ⑫ あそびかた・とくべつ
+  {g: 'play', id: 'input',    e: '🔢',             n: 'すうじを いれて／あそんだ', ok: d => d.progress.counters.inputRounds >= 1},
+  ...[10, 30].map(x => ({g: 'play', id: 'input' + x, e: '🔢', b: String(x), n: 'すうじを いれて／' + x + 'かい', ok: d => cnt(d).inputRounds >= x})),
+  {g: 'play', id: 'choice1',  e: '🔲',             n: '4つから えらんで／あそんだ', ok: d => cnt(d).choiceRounds >= 1},
+  ...[10, 30].map(x => ({g: 'play', id: 'choice' + x, e: '🔲', b: String(x), n: '4つから えらんで／' + x + 'かい', ok: d => cnt(d).choiceRounds >= x})),
+  {g: 'play', id: 'hint1',    e: '💡',             n: 'ヒントを／みた', ok: d => cnt(d).hintUsed >= 1},
+  // シールの まいすうは、この シールより まえの はんていで ふえた ぶんも かぞえる（いちばん さいごに おく）
+  ...[10, 30, 50, 80].map(x => ({g: 'play', id: 'col' + x, e: '📒', b: String(x), n: 'シールを／' + x + 'まい あつめた', ok: d => d.progress.stickers.length >= x}))
 ];
 function stickerName(s){ return s.n.replace(/／/g, ' '); }               // よみあげ用
-function stickerHTML(s){ return s.n.split('／').map(t => '<span class="sl">' + esc(t) + '</span>').join(''); }
+// 1ぎょうが はいりきらない ときだけ、その ぎょうの なかの くうはくで おりかえす（ことばの とちゅうでは おりかえさない）
+function stickerHTML(s){ return s.n.split('／').map(t => '<span class="sl">' + t.split(' ').map(w => '<span class="sw1">' + esc(w) + '</span>').join(' ') + '</span>').join(''); }
 // シールの え。has＝もっている（もっていない ときは かずの ふだを かくす）
 function stickerIcon(s, has){
   const pic = s.op ? '<span class="ssym" style="background:var(--' + s.op + ')">' + OPS[s.op].sym + '</span>' : s.e;
-  return '<span class="sico">' + pic + (s.b && has ? '<b class="sbadge">' + esc(s.b) + '</b>' : '') + '</span>';
+  return '<span class="sico">' + pic + (s.b && has ? '<b class="sbadge' + (s.b.length >= 4 ? ' long' : '') + '"' + (s.bc ? ' style="background:var(--' + s.bc + ')"' : '') + '>' + esc(s.b) + '</b>' : '') + '</span>';
 }
 const MISSIONS = {
   finish:  {icon: '🏁', target: 1,  text: () => '1かい さいごまで あそぶ'},
@@ -531,7 +600,7 @@ function defaultData(){
       lastOpenDay: null,
       recent: {},     // 計算・段階ごとに さいきん出た問題（たしざん・ひきざん）
       roundSeq: 0,    // あそんだ回の通し番号（おさらいを 1回 あけるため）
-      counters: {totalCorrect: 0, maxStreak: 0, reviewCorrect: 0, missionAll: 0, perfect: 0, inputRounds: 0, rounds: {add: 0, sub: 0, mul: 0, div: 0}}
+      counters: {totalCorrect: 0, maxStreak: 0, reviewCorrect: 0, missionAll: 0, perfect: 0, inputRounds: 0, choiceRounds: 0, hintUsed: 0, rounds: {add: 0, sub: 0, mul: 0, div: 0}}
     },
     daily: {date: null, missions: []}
   };
@@ -553,6 +622,12 @@ function migrate(obj){
   // 今は schemaVersion 1 だけ。ふえたらここで変換する
   const d = merge(defaultData(), obj);
   d.schemaVersion = 1;
+  // 「4つから えらぶ」の かいすうは あとから かぞえはじめた。まえの ぶんは「あそんだ かいすう − すうじを いれた かいすう」で おおよそ ひきつぐ
+  const c0 = isObj(obj.progress) && isObj(obj.progress.counters) ? obj.progress.counters : null;
+  if (c0 && typeof c0.choiceRounds !== 'number'){
+    const c = d.progress.counters;
+    c.choiceRounds = Math.max(0, OP_KEYS.reduce((t, k) => t + (c.rounds[k] | 0), 0) - (c.inputRounds | 0));
+  }
   OP_KEYS.forEach(k => { d.progress.unlocked[k] = Math.min(5, Math.max(1, d.progress.unlocked[k] | 0)); });
   if (!OP_KEYS.some(k => d.settings.enabledOps[k])) d.settings.enabledOps.add = true;
   // おうちの人の画面から はずした 設定は、子どもが 自分で きめる 形に もどす（ヒントは いつも つかえる・段階は 自分で ひらく）
@@ -630,14 +705,16 @@ function speak(text){
 
 /* おしらせ（上から出る） */
 const toastQ = []; let toastBusy = false;
-function toast(e, text){ toastQ.push({e, text}); if (!toastBusy) nextToast(); }
+// many＝シールを まとめて わたす ときの おしらせ（えを ならべて、すこし ながく だす）
+function toast(e, text, many){ toastQ.push({e, text, many}); if (!toastBusy) nextToast(); }
 function nextToast(){
   const t = toastQ.shift(); const el = $('#toast');
   if (!t){ toastBusy = false; return; }
   toastBusy = true;
+  el.className = t.many ? 'many' : '';
   el.innerHTML = '<span class="te">' + t.e + '</span>' + jp(t.text);
-  el.classList.add('show'); SFX.fanfare();
-  setTimeout(() => { el.classList.remove('show'); setTimeout(nextToast, 400); }, 2400);
+  void el.offsetWidth; el.classList.add('show'); SFX.fanfare();
+  setTimeout(() => { el.classList.remove('show'); setTimeout(nextToast, 400); }, t.many ? 3600 : 2400);
 }
 
 /* まど（モーダル） */
@@ -737,13 +814,17 @@ function bumpMission(type, amount, filter, absolute){
     }
   });
 }
+// あたらしく もらえた シールを わたす。2まい いじょう いちどに もらえた ときは、おしらせを 1かいに まとめる
 function checkStickers(){
+  const got = [];
   STICKERS.forEach(s => {
-    if (D.progress.stickers.indexOf(s.id) < 0 && s.ok(D)){
-      D.progress.stickers.push(s.id);
-      toast(stickerIcon(s, true), 'あたらしい シール！');
-    }
+    if (D.progress.stickers.indexOf(s.id) < 0 && s.ok && s.ok(D)){ D.progress.stickers.push(s.id); got.push(s); }
   });
+  if (got.length === 1) toast(stickerIcon(got[0], true), 'あたらしい シール！');
+  else if (got.length > 1){
+    const MAX = 4, icons = got.slice(0, MAX).map(s => stickerIcon(s, true)).join('') + (got.length > MAX ? '<span class="tmore">+' + (got.length - MAX) + '</span>' : '');
+    toast('<span class="tmany">' + icons + '</span>', 'シールが ' + got.length + 'まい ふえたよ！', true);
+  }
 }
 function markPlayDay(){
   const t = today();
@@ -1014,7 +1095,7 @@ function finishRound(){
     if (R.firstCorrect >= Math.ceil(n * 0.8) && R.level === D.progress.unlocked[R.op] && R.level < 5){ D.progress.unlocked[R.op]++; unlocked = true; }
     D.progress.counters.rounds[R.op]++;
   }
-  if (R.mode === 'input') D.progress.counters.inputRounds++;
+  if (R.mode === 'input') D.progress.counters.inputRounds++; else D.progress.counters.choiceRounds++;
   addStars(bonus); R.gained += bonus;
   bumpMission('finish', 1);
   bumpMission(R.mode, 1);
@@ -1046,12 +1127,17 @@ function showResult(unlocked, bonus){
 }
 
 /* --- シール --- */
+let stickerPage = 0;   // さいごに みていた ページ（アプリを ひらいている あいだだけ おぼえる）
 function showStickers(){
   screen = 'stickers';
-  const got = D.progress.stickers;
-  render(topbar({back: 'home'}) + '<h2 class="title">📒 シール</h2><div class="scount">' + got.length + ' / ' + STICKERS.length + '</div><div class="sgrid">' +
-    STICKERS.map(s => { const has = got.indexOf(s.id) >= 0; return '<button class="sticker ' + (has ? '' : 'no') + '" data-act="stickerSay" data-arg="' + s.id + '"><span class="e">' + stickerIcon(s, has) + '</span><span class="n">' + (has ? stickerHTML(s) : '？') + '</span></button>'; }).join('') +
-    '</div>');
+  const got = D.progress.stickers, has = s => got.indexOf(s.id) >= 0;
+  const inPage = p => STICKERS.filter(s => SGROUPS.find(g => g.id === s.g).page === p);
+  const tabs = SPAGES.map((pg, p) => { const list = inPage(p);
+    return '<button class="btn stab ' + (p === stickerPage ? 'on' : '') + '" data-act="stickerPage" data-arg="' + p + '"><span class="ste">' + pg.e + '</span><span class="stn">' + pg.n + '</span><span class="stc">' + list.filter(has).length + ' / ' + list.length + '</span></button>'; }).join('');
+  const groups = SGROUPS.filter(g => g.page === stickerPage).map(g => { const list = STICKERS.filter(s => s.g === g.id);
+    return '<div class="sghead"><span>' + g.e + '</span><i></i><b>' + list.filter(has).length + ' / ' + list.length + '</b></div><div class="sgrid">' +
+      list.map(s => { const h = has(s); return '<button class="sticker ' + (h ? '' : 'no') + '" data-act="stickerSay" data-arg="' + s.id + '"><span class="e">' + stickerIcon(s, h) + '</span><span class="n">' + (h ? stickerHTML(s) : '？') + '</span></button>'; }).join('') + '</div>'; }).join('');
+  render(topbar({back: 'home'}) + '<h2 class="title stitle">📒 シール <span class="scount">' + got.length + ' / ' + STICKERS.length + '</span></h2><div class="stabs">' + tabs + '</div>' + groups);
 }
 
 /* --- カレンダー --- */
@@ -1246,11 +1332,13 @@ const ACT = {
     const lines = ['えへへ！', 'くすぐったい！', 'いっしょに あそぼう！', 'ほしを あつめると おおきく なるよ', 'きょうの おやくそく みてね'];
     const b = $('#bubble'); const t = pick(lines); if (b) b.innerHTML = jp(t); speak(t);
   },
+  stickerPage: p => { SFX.tap(); stickerPage = +p; showStickers(); window.scrollTo(0, 0); },
   stickerSay: id => { const s = STICKERS.find(x => x.id === id); if (!s) return; speak(D.progress.stickers.indexOf(id) >= 0 ? stickerName(s) : 'まだ ひみつ'); },
   say: () => sayProblem(),
   hint: () => {
     SFX.tap(); const h = $('#hint'); if (!h) return;
     h.classList.toggle('show');
+    if (h.classList.contains('show')){ D.progress.counters.hintUsed++; checkStickers(); save(); }
     // それでも はみでる ちいさい がめんでは、こたえの ボタンが みえる ところまで うごかす
     const a = $('#answer'); if (h.classList.contains('show') && a && a.getBoundingClientRect().bottom > innerHeight) a.scrollIntoView({block: 'end', behavior: 'smooth'});
   },
@@ -1305,6 +1393,8 @@ document.addEventListener('keydown', e => {
   else if (last && daysBetween(last, t) >= 2) homeLineOnce = 'おかえり！ まってたよ！';
   D.progress.lastOpenDay = t; save();
   showHome();
+  // シールが ふえた あとの はじめての きどうで、いままでの きろくで もらえる ぶんを まとめて わたす
+  checkStickers(); save();
   // ひづけが かわったら おやくそくを いれかえる
   document.addEventListener('visibilitychange', () => { if (!document.hidden && D.daily.date !== today() && screen === 'home') showHome(); });
   if (canSpeak) try { speechSynthesis.getVoices(); } catch (e){}

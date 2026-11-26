@@ -52,6 +52,19 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
 .chara.bounce{animation:bounce .6s}
 @keyframes bounce{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-24px) scale(1.06,.95)}60%{transform:translateY(0) scale(.96,1.05)}}
 .grow{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;color:var(--subink);width:min(340px,86%)}
+/* そとへ でた あと：いる ばしょ（こっきなど）の みぎしたに ちいさな ぴよ */
+.cplace{position:relative;display:inline-block;line-height:1}
+.cpiyo{position:absolute;right:-.28em;bottom:-.08em;font-size:.42em;filter:drop-shadow(0 2px 0 rgba(74,59,42,.2))}
+.where{font-size:clamp(20px,6vw,24px);font-weight:900;text-align:center;line-height:1.3;margin-top:-4px;word-break:keep-all;overflow-wrap:anywhere}
+/* つぎの すがた・いきさきを カラーで みせる */
+.gnext{display:flex;flex-direction:column;align-items:center;line-height:1}
+.gnext small{font-size:13px;font-weight:900;color:var(--subink)}
+.gnext b{font-size:40px;line-height:1.1}
+.gleft{font-size:18px;font-weight:900;color:var(--subink);margin-top:-6px}
+/* ひこうきで まっている あいだ：かけざんの いろ（みどり）で みせる */
+.growbar.gate i{background:linear-gradient(90deg,#7BDB9F,var(--mul))}
+.gatel{display:flex;align-items:center;gap:6px;color:#178A4C}
+.gatel .ssym{width:26px;height:26px;font-size:17px}
 .growbar{flex:1;height:14px;background:var(--line);border-radius:999px;overflow:hidden}
 .growbar i{display:block;height:100%;background:linear-gradient(90deg,#FFC94A,#FF8A3D);border-radius:999px}
 .missions{background:var(--card);border-radius:24px;padding:12px 14px;box-shadow:0 4px 0 rgba(74,59,42,.08)}
@@ -171,7 +184,18 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
 .sticker .n{font-size:clamp(12px,3.7vw,16px);font-weight:800;text-align:center;line-height:1.3;display:flex;flex-direction:column;align-items:center}
 .stitle{display:flex;align-items:baseline;justify-content:center;gap:12px;font-size:26px;margin:0}
 .stitle .scount{font-size:20px;color:var(--subink)}
-.stabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+/* せかい：ちいきの ぎょう（おすと こっきが ひらく）と こっきの ならび */
+.rlist{display:flex;flex-direction:column;gap:8px}
+.rrow{justify-content:flex-start;gap:10px;min-height:64px;font-size:21px;padding:8px 14px}
+.rrow.on{background:#FFF0D6;box-shadow:0 5px 0 rgba(74,59,42,.14),inset 0 0 0 3px #FFB000}
+.rrow .re{font-size:28px}
+.rrow .rn{flex:1;text-align:left}
+.rrow .rc{font-size:16px;color:var(--subink)}
+.rrow .ra{font-size:14px;color:var(--subink)}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:2px 0 6px}
+.flag{min-height:64px;border-radius:16px;background:var(--card);box-shadow:0 3px 0 rgba(74,59,42,.1);font-size:40px;line-height:1}
+.flag.no{filter:grayscale(1);opacity:.35}
 .stab{flex-direction:column;gap:0;min-height:76px;padding:6px 8px;font-size:20px;line-height:1.2;opacity:.6}
 .stab.on{opacity:1;background:#FFF0D6;box-shadow:0 5px 0 rgba(74,59,42,.14),inset 0 0 0 3px #FFB000}
 .stab .ste{font-size:26px;line-height:1.1}
@@ -260,6 +284,7 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
 #modal.show{display:flex}
 .mbox{background:var(--bg);border-radius:30px;padding:24px 20px;max-width:420px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;animation:pop .35s}
 .mbox .me{font-size:96px;line-height:1.1}
+.mbox .w{max-width:100%;overflow-wrap:anywhere} /* くにの なまえや しゅとが とても ながい ときだけ とちゅうで おりかえす */
 .mbox .mt{font-size:28px;font-weight:900;line-height:1.4}
 .mbox .ms{font-size:21px;font-weight:800;color:var(--subink);line-height:1.5}
 .mbtns{display:flex;gap:12px}
@@ -277,6 +302,7 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
   .optile{min-height:200px}
   .chara{font-size:140px}
   .sgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .fgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 /* タブレットの 横向き：左右 2れつに して、スクロール しなくても 見えるように する */
 @media (orientation:landscape) and (min-width:900px){
@@ -479,13 +505,104 @@ const OPS = {
   div: {sym: '÷', name: 'わりざん', say: 'わる',   pic: '🍽️🍽️'}
 };
 const LV_SAMPLE = {1: ['5', '3'], 2: ['24', '3'], 3: ['24', '31'], 4: ['245', '31'], 5: ['245', '316']};
+/* ぴよの せいちょう → さんぽ → せかい いっしゅう（ほしの ごうけいで すすむ）
+   min＝その だんかいに なる ほしの かず。kind：bird＝とりの すがた、place＝ちかくの いきさき、country＝くに、goal＝にっぽん（ゴール） */
+const BIRDS = [
+  {min: 0,    e: '🥚', n: 'たまご'},
+  {min: 10,   e: '🐣', n: 'ひよこ'},
+  {min: 40,   e: '🐥', n: 'ぴよぴよ'},
+  {min: 100,  e: '🐤', n: 'ことり'},
+  {min: 220,  e: '🐔', n: 'にわとり'},
+  {min: 400,  e: '🦚', n: 'くじゃく'},
+  {min: 1200, e: '🦅', n: 'わし'}
+];
+// ほし 2000で そとへ でる → 50こ ごとに ちかくの いきさき（v＝ついた／のった）
+const WALK = [['🚪', 'そと', 'でた'], ['⛲', 'こうえん', 'ついた'], ['🏪', 'コンビニ', 'ついた'], ['🏦', 'ぎんこう', 'ついた'], ['🚉', 'えき', 'ついた'],
+  ['🚃', 'でんしゃ', 'のった'], ['⛰️', 'やま', 'ついた'], ['🚗', 'くるま', 'のった'], ['🌊', 'うみ', 'ついた'], ['🚢', 'ふね', 'のった'],
+  ['🏖️', 'ビーチ', 'ついた'], ['✈️', 'ひこうき', 'のった']];
+const WALK_START = 2000, WALK_STEP = 50;
+// せかい いっしゅう：こくれんに はいっている 193か国（にっぽんは さいごの ゴール）。[ISOの 2もじ, なまえ, しゅと]。まわる じゅんばんに ならべる
+const COUNTRY_STEP = 65, GOAL_EXTRA = 70;
+const REGIONS = [
+  {id: 'asia', n: 'アジア', e: '🌏', list: [
+    ['KR', 'かんこく', 'ソウル'], ['KP', 'きたちょうせん', 'ピョンヤン'], ['CN', 'ちゅうごく', 'ペキン'], ['MN', 'モンゴル', 'ウランバートル'],
+    ['PH', 'フィリピン', 'マニラ'], ['VN', 'ベトナム', 'ハノイ'], ['LA', 'ラオス', 'ビエンチャン'], ['KH', 'カンボジア', 'プノンペン'],
+    ['TH', 'タイ', 'バンコク'], ['MM', 'ミャンマー', 'ネピドー'], ['MY', 'マレーシア', 'クアラルンプール'], ['SG', 'シンガポール', 'シンガポール'],
+    ['BN', 'ブルネイ', 'バンダルスリブガワン'], ['ID', 'インドネシア', 'ジャカルタ'], ['TL', 'ひがしティモール', 'ディリ'],
+    ['BD', 'バングラデシュ', 'ダッカ'], ['BT', 'ブータン', 'ティンプー'], ['NP', 'ネパール', 'カトマンズ'], ['IN', 'インド', 'ニューデリー'],
+    ['LK', 'スリランカ', 'スリジャヤワルダナプラコッテ'], ['MV', 'モルディブ', 'マレ'], ['PK', 'パキスタン', 'イスラマバード'], ['AF', 'アフガニスタン', 'カブール'],
+    ['TJ', 'タジキスタン', 'ドゥシャンベ'], ['KG', 'キルギス', 'ビシュケク'], ['KZ', 'カザフスタン', 'アスタナ'], ['UZ', 'ウズベキスタン', 'タシケント'],
+    ['TM', 'トルクメニスタン', 'アシガバット']]},
+  {id: 'me', n: 'ちゅうとう', e: '🌍', list: [
+    ['IR', 'イラン', 'テヘラン'], ['IQ', 'イラク', 'バグダッド'], ['KW', 'クウェート', 'クウェート'], ['SA', 'サウジアラビア', 'リヤド'],
+    ['BH', 'バーレーン', 'マナーマ'], ['QA', 'カタール', 'ドーハ'], ['AE', 'アラブしゅちょうこくれんぽう', 'アブダビ'], ['OM', 'オマーン', 'マスカット'],
+    ['YE', 'イエメン', 'サヌア'], ['JO', 'ヨルダン', 'アンマン'], ['IL', 'イスラエル', 'エルサレム'], ['LB', 'レバノン', 'ベイルート'],
+    ['SY', 'シリア', 'ダマスカス'], ['TR', 'トルコ', 'アンカラ']]},
+  {id: 'eu', n: 'ヨーロッパ', e: '🌍', list: [
+    ['GE', 'ジョージア', 'トビリシ'], ['AM', 'アルメニア', 'エレバン'], ['AZ', 'アゼルバイジャン', 'バクー'], ['CY', 'キプロス', 'ニコシア'],
+    ['GR', 'ギリシャ', 'アテネ'], ['AL', 'アルバニア', 'ティラナ'], ['MK', 'きたマケドニア', 'スコピエ'], ['BG', 'ブルガリア', 'ソフィア'],
+    ['RO', 'ルーマニア', 'ブカレスト'], ['MD', 'モルドバ', 'キシナウ'], ['UA', 'ウクライナ', 'キーウ'], ['BY', 'ベラルーシ', 'ミンスク'],
+    ['RU', 'ロシア', 'モスクワ'], ['EE', 'エストニア', 'タリン'], ['LV', 'ラトビア', 'リガ'], ['LT', 'リトアニア', 'ビリニュス'],
+    ['FI', 'フィンランド', 'ヘルシンキ'], ['SE', 'スウェーデン', 'ストックホルム'], ['NO', 'ノルウェー', 'オスロ'], ['IS', 'アイスランド', 'レイキャビク'],
+    ['DK', 'デンマーク', 'コペンハーゲン'], ['PL', 'ポーランド', 'ワルシャワ'], ['CZ', 'チェコ', 'プラハ'], ['SK', 'スロバキア', 'ブラチスラバ'],
+    ['HU', 'ハンガリー', 'ブダペスト'], ['RS', 'セルビア', 'ベオグラード'], ['ME', 'モンテネグロ', 'ポドゴリツァ'], ['BA', 'ボスニア・ヘルツェゴビナ', 'サラエボ'],
+    ['HR', 'クロアチア', 'ザグレブ'], ['SI', 'スロベニア', 'リュブリャナ'], ['AT', 'オーストリア', 'ウィーン'], ['DE', 'ドイツ', 'ベルリン'],
+    ['NL', 'オランダ', 'アムステルダム'], ['BE', 'ベルギー', 'ブリュッセル'], ['LU', 'ルクセンブルク', 'ルクセンブルク'], ['GB', 'イギリス', 'ロンドン'],
+    ['IE', 'アイルランド', 'ダブリン'], ['FR', 'フランス', 'パリ'], ['MC', 'モナコ', 'モナコ'], ['CH', 'スイス', 'ベルン'],
+    ['LI', 'リヒテンシュタイン', 'ファドゥーツ'], ['IT', 'イタリア', 'ローマ'], ['SM', 'サンマリノ', 'サンマリノ'], ['MT', 'マルタ', 'バレッタ'],
+    ['ES', 'スペイン', 'マドリード'], ['AD', 'アンドラ', 'アンドララベリャ'], ['PT', 'ポルトガル', 'リスボン']]},
+  {id: 'af', n: 'アフリカ', e: '🌍', list: [
+    ['MA', 'モロッコ', 'ラバト'], ['DZ', 'アルジェリア', 'アルジェ'], ['TN', 'チュニジア', 'チュニス'], ['LY', 'リビア', 'トリポリ'],
+    ['EG', 'エジプト', 'カイロ'], ['SD', 'スーダン', 'ハルツーム'], ['SS', 'みなみスーダン', 'ジュバ'], ['ER', 'エリトリア', 'アスマラ'],
+    ['DJ', 'ジブチ', 'ジブチ'], ['ET', 'エチオピア', 'アディスアベバ'], ['SO', 'ソマリア', 'モガディシュ'], ['KE', 'ケニア', 'ナイロビ'],
+    ['UG', 'ウガンダ', 'カンパラ'], ['RW', 'ルワンダ', 'キガリ'], ['BI', 'ブルンジ', 'ギテガ'], ['TZ', 'タンザニア', 'ドドマ'],
+    ['SC', 'セーシェル', 'ビクトリア'], ['KM', 'コモロ', 'モロニ'], ['MG', 'マダガスカル', 'アンタナナリボ'], ['MU', 'モーリシャス', 'ポートルイス'],
+    ['MZ', 'モザンビーク', 'マプト'], ['MW', 'マラウイ', 'リロングウェ'], ['ZM', 'ザンビア', 'ルサカ'], ['ZW', 'ジンバブエ', 'ハラレ'],
+    ['BW', 'ボツワナ', 'ハボローネ'], ['ZA', 'みなみアフリカ', 'プレトリア'], ['LS', 'レソト', 'マセル'], ['SZ', 'エスワティニ', 'ムババーネ'],
+    ['NA', 'ナミビア', 'ウィントフック'], ['AO', 'アンゴラ', 'ルアンダ'], ['CD', 'コンゴみんしゅきょうわこく', 'キンシャサ'], ['CG', 'コンゴきょうわこく', 'ブラザビル'],
+    ['GA', 'ガボン', 'リーブルビル'], ['ST', 'サントメ・プリンシペ', 'サントメ'], ['GQ', 'せきどうギニア', 'マラボ'], ['CM', 'カメルーン', 'ヤウンデ'],
+    ['CF', 'ちゅうおうアフリカ', 'バンギ'], ['TD', 'チャド', 'ンジャメナ'], ['NE', 'ニジェール', 'ニアメ'], ['NG', 'ナイジェリア', 'アブジャ'],
+    ['BJ', 'ベナン', 'ポルトノボ'], ['TG', 'トーゴ', 'ロメ'], ['GH', 'ガーナ', 'アクラ'], ['CI', 'コートジボワール', 'ヤムスクロ'],
+    ['BF', 'ブルキナファソ', 'ワガドゥグ'], ['ML', 'マリ', 'バマコ'], ['LR', 'リベリア', 'モンロビア'], ['SL', 'シエラレオネ', 'フリータウン'],
+    ['GN', 'ギニア', 'コナクリ'], ['GW', 'ギニアビサウ', 'ビサウ'], ['GM', 'ガンビア', 'バンジュール'], ['SN', 'セネガル', 'ダカール'],
+    ['MR', 'モーリタニア', 'ヌアクショット'], ['CV', 'カーボベルデ', 'プライア']]},
+  {id: 'sa', n: 'みなみアメリカ', e: '🌎', list: [
+    ['BR', 'ブラジル', 'ブラジリア'], ['UY', 'ウルグアイ', 'モンテビデオ'], ['AR', 'アルゼンチン', 'ブエノスアイレス'], ['CL', 'チリ', 'サンティアゴ'],
+    ['PY', 'パラグアイ', 'アスンシオン'], ['BO', 'ボリビア', 'ラパス'], ['PE', 'ペルー', 'リマ'], ['EC', 'エクアドル', 'キト'],
+    ['CO', 'コロンビア', 'ボゴタ'], ['VE', 'ベネズエラ', 'カラカス'], ['GY', 'ガイアナ', 'ジョージタウン'], ['SR', 'スリナム', 'パラマリボ']]},
+  {id: 'na', n: 'きたアメリカ', e: '🌎', list: [
+    ['TT', 'トリニダード・トバゴ', 'ポートオブスペイン'], ['GD', 'グレナダ', 'セントジョージズ'], ['VC', 'セントビンセント・グレナディーン', 'キングスタウン'],
+    ['BB', 'バルバドス', 'ブリッジタウン'], ['LC', 'セントルシア', 'カストリーズ'], ['DM', 'ドミニカこく', 'ロゾー'], ['AG', 'アンティグア・バーブーダ', 'セントジョンズ'],
+    ['KN', 'セントクリストファー・ネービス', 'バセテール'], ['DO', 'ドミニカきょうわこく', 'サントドミンゴ'], ['HT', 'ハイチ', 'ポルトープランス'],
+    ['JM', 'ジャマイカ', 'キングストン'], ['CU', 'キューバ', 'ハバナ'], ['BS', 'バハマ', 'ナッソー'], ['PA', 'パナマ', 'パナマシティ'],
+    ['CR', 'コスタリカ', 'サンホセ'], ['NI', 'ニカラグア', 'マナグア'], ['HN', 'ホンジュラス', 'テグシガルパ'], ['SV', 'エルサルバドル', 'サンサルバドル'],
+    ['GT', 'グアテマラ', 'グアテマラシティ'], ['BZ', 'ベリーズ', 'ベルモパン'], ['MX', 'メキシコ', 'メキシコシティ'], ['US', 'アメリカ', 'ワシントンDC'],
+    ['CA', 'カナダ', 'オタワ']]},
+  {id: 'oc', n: 'オセアニア', e: '🌏', list: [
+    ['NZ', 'ニュージーランド', 'ウェリントン'], ['AU', 'オーストラリア', 'キャンベラ'], ['PG', 'パプアニューギニア', 'ポートモレスビー'], ['SB', 'ソロモンしょとう', 'ホニアラ'],
+    ['VU', 'バヌアツ', 'ポートビラ'], ['FJ', 'フィジー', 'スバ'], ['TO', 'トンガ', 'ヌクアロファ'], ['WS', 'サモア', 'アピア'],
+    ['TV', 'ツバル', 'フナフティ'], ['KI', 'キリバス', 'タラワ'], ['NR', 'ナウル', 'ヤレン'], ['MH', 'マーシャルしょとう', 'マジュロ'],
+    ['FM', 'ミクロネシア', 'パリキール'], ['PW', 'パラオ', 'マルキョク']]},
+  {id: 'goal', n: 'ゴール', e: '🏁', list: [['JP', 'にっぽん', 'とうきょう']]}
+];
+// ひこうき（さんぽの さいご）で いちど とまる。かけざん★1を GATE_MUL もん せいかいしたら とびたって、くにを まわりはじめる
+const GATE_MUL = 100;
+const PLANE_MIN = WALK_START + WALK_STEP * (WALK.length - 1);
+const GATE_CAP = PLANE_MIN + COUNTRY_STEP - 1;   // とまっている あいだは、たびの ほしが ここで とまる（さいしょの くにの 1つ てまえ）
+// たびの すすみに つかう ほし（まっている あいだに ふえた ぶんを のぞく）
+function tripStars(d){ return d.progress.stars - ((d.progress.trip && d.progress.trip.paused) | 0); }
+function atGate(d){ return tripStars(d) >= PLANE_MIN && !d.progress.trip.open; }
+// ISOの 2もじから こっきの えもじを つくる（Android・iPhone で こっきに なる）
+function flagOf(code){ return String.fromCodePoint(...[...code].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)); }
 const STAGES = [
-  {min: 0,   e: '🥚', n: 'たまご'},
-  {min: 10,  e: '🐣', n: 'ひよこ'},
-  {min: 40,  e: '🐥', n: 'ぴよぴよ'},
-  {min: 100, e: '🐤', n: 'ことり'},
-  {min: 220, e: '🐔', n: 'にわとり'},
-  {min: 400, e: '🦚', n: 'くじゃく'}
+  ...BIRDS.map(b => Object.assign({kind: 'bird'}, b)),
+  ...WALK.map(([e, n, v], i) => ({kind: 'place', min: WALK_START + WALK_STEP * i, e, n, v})),
+  ...(() => { const out = []; let at = WALK_START + WALK_STEP * (WALK.length - 1);
+    REGIONS.forEach(r => r.list.forEach(([code, n, cap]) => {
+      at += r.id === 'goal' ? GOAL_EXTRA : COUNTRY_STEP;
+      out.push({kind: r.id === 'goal' ? 'goal' : 'country', min: at, e: flagOf(code), n, cap, code, region: r.id});
+    }));
+    return out; })()
 ];
 const PRAISE = ['せいかい！', 'すごい！', 'やったね！', 'ばっちり！', 'いいね！', 'さすが！'];
 // n の「／」は シールの なまえを 改行する いち（ほかの ところでは 改行しない）
@@ -496,12 +613,13 @@ const cnt = d => d.progress.counters;
 // けいさんごとの せいかいの かず（おさらいを のぞく、ぜんぶの だんかいの ごうけい）
 const opCorrect = (d, op) => [1, 2, 3, 4, 5].reduce((t, lv) => t + ((d.progress.stats[op + '-' + lv] || {}).correct | 0), 0);
 // シールちょうの ページ（0＝けいさん、1＝まいにち）と、グループの みだしの え
-const SPAGES = [{e: '✏️', n: 'けいさん'}, {e: '📅', n: 'まいにち'}];
+const SPAGES = [{e: '✏️', n: 'けいさん'}, {e: '📅', n: 'まいにち'}, {e: '🌏', n: 'せかい'}];
 const SGROUPS = [
   {id: 'correct', page: 0, e: '🌱'}, {id: 'op', page: 0, e: '<span class="ssym" style="background:var(--add)">＋</span> <span class="ssym" style="background:var(--sub)">−</span>'}, {id: 'level', page: 0, e: '🔓'},
   {id: 'streak', page: 0, e: '🔥'}, {id: 'perfect', page: 0, e: '💯'},
   {id: 'review', page: 1, e: '🔁'}, {id: 'mission', page: 1, e: '🌸'}, {id: 'day', page: 1, e: '📅'},
-  {id: 'month', page: 1, e: '🎍'}, {id: 'star', page: 1, e: '⭐'}, {id: 'piyo', page: 1, e: '🐣'}, {id: 'play', page: 1, e: '🔢'}
+  {id: 'month', page: 1, e: '🎍'}, {id: 'star', page: 1, e: '⭐'}, {id: 'piyo', page: 1, e: '🐣'}, {id: 'play', page: 1, e: '🔢'},
+  {id: 'trip', page: 2, e: '✈️'}
 ];
 const STICKERS = [
   // ① せいかいの ごうけい
@@ -551,14 +669,20 @@ const STICKERS = [
   {g: 'star', id: 'star300',  e: '🌟', b: '300',   n: 'ほし／300こ',             ok: d => d.progress.stars >= 300},
   ...[['🌟', 500], ['🌠', 1000], ['🌠', 2000], ['🌌', 3000], ['🌌', 5000]]
     .map(([e, x]) => ({g: 'star', id: 'star' + x, e, b: String(x), n: 'ほし／' + x + 'こ', ok: d => d.progress.stars >= x})),
-  // ⑪ ぴよの せいちょう（STAGES の 2ばんめから）
-  ...STAGES.slice(1).map((s, i) => ({g: 'piyo', id: 'piyo' + (i + 1), e: s.e, n: s.n + 'に／なった', ok: d => d.progress.stars >= s.min})),
+  // ⑪ ぴよの せいちょう（とりの すがた だけ。BIRDS の 2ばんめから）
+  ...BIRDS.slice(1).map((s, i) => ({g: 'piyo', id: 'piyo' + (i + 1), e: s.e, n: s.n + 'に／なった', ok: d => d.progress.stars >= s.min})),
   // ⑫ あそびかた・とくべつ
   {g: 'play', id: 'input',    e: '🔢',             n: 'すうじを いれて／あそんだ', ok: d => d.progress.counters.inputRounds >= 1},
   ...[10, 30].map(x => ({g: 'play', id: 'input' + x, e: '🔢', b: String(x), n: 'すうじを いれて／' + x + 'かい', ok: d => cnt(d).inputRounds >= x})),
   {g: 'play', id: 'choice1',  e: '🔲',             n: '4つから えらんで／あそんだ', ok: d => cnt(d).choiceRounds >= 1},
   ...[10, 30].map(x => ({g: 'play', id: 'choice' + x, e: '🔲', b: String(x), n: '4つから えらんで／' + x + 'かい', ok: d => cnt(d).choiceRounds >= x})),
   {g: 'play', id: 'hint1',    e: '💡',             n: 'ヒントを／みた', ok: d => cnt(d).hintUsed >= 1},
+  // ⑬ せかい いっしゅう（ふしめ だけ）
+  {g: 'trip', id: 'out',   e: '🚪', n: 'そとへ／でた',         ok: d => tripStars(d) >= WALK_START},
+  {g: 'trip', id: 'plane', e: '✈️', n: 'ひこうきに／のった',   ok: d => tripStars(d) >= PLANE_MIN},
+  ...REGIONS.filter(r => r.id !== 'goal').map(r => ({g: 'trip', id: 'rg-' + r.id, e: r.e, n: r.n + '／ぜんぶ まわった',
+    ok: d => tripStars(d) >= STAGES.filter(s => s.region === r.id).pop().min})),
+  {g: 'trip', id: 'world', e: '🗺️', n: 'せかい いっしゅう／できた', ok: d => tripStars(d) >= STAGES[STAGES.length - 1].min},
   // シールの まいすうは、この シールより まえの はんていで ふえた ぶんも かぞえる（いちばん さいごに おく）
   ...[10, 30, 50, 80].map(x => ({g: 'play', id: 'col' + x, e: '📒', b: String(x), n: 'シールを／' + x + 'まい あつめた', ok: d => d.progress.stickers.length >= x}))
 ];
@@ -597,6 +721,9 @@ function defaultData(){
       stickers: [],
       playDays: [],
       lastAnswerMode: null,
+      seenStage: 0,   // おいわいを みせた せいちょうの だんかい（ホームで これより すすんでいたら おいわいする）
+      // せかい いっしゅうの ひこうき：paused＝まっている あいだに ふえた ほし、mul＝かけざん★1の せいかい、open＝とびたった、cheered＝とびたつ おいわいを みせた
+      trip: {paused: 0, mul: 0, open: false, cheered: false},
       lastOpenDay: null,
       recent: {},     // 計算・段階ごとに さいきん出た問題（たしざん・ひきざん）
       roundSeq: 0,    // あそんだ回の通し番号（おさらいを 1回 あけるため）
@@ -624,6 +751,8 @@ function migrate(obj){
   d.schemaVersion = 1;
   // 「4つから えらぶ」の かいすうは あとから かぞえはじめた。まえの ぶんは「あそんだ かいすう − すうじを いれた かいすう」で おおよそ ひきつぐ
   const c0 = isObj(obj.progress) && isObj(obj.progress.counters) ? obj.progress.counters : null;
+  // せいちょうの だんかいを ふやす まえの データは、くじゃく（いままでの さいご）まで おいわい ずみと する
+  if (isObj(obj.progress) && typeof obj.progress.seenStage !== 'number') d.progress.seenStage = Math.min(stageIndex(d.progress.stars), BIRDS.length - 2);
   if (c0 && typeof c0.choiceRounds !== 'number'){
     const c = d.progress.counters;
     c.choiceRounds = Math.max(0, OP_KEYS.reduce((t, k) => t + (c.rounds[k] | 0), 0) - (c.inputRounds | 0));
@@ -774,9 +903,12 @@ function updateStarCount(){ const el = $('#starcount b'); if (el) el.textContent
 let growPending = false;
 function addStars(n){
   if (n <= 0) return;
-  const before = stageIndex(D.progress.stars);
+  const before = stageIndex(tripStars(D));
   D.progress.stars += n;
-  if (stageIndex(D.progress.stars) > before) growPending = true;
+  // ひこうきで まっている あいだに ふえた ほしは、たびの すすみには かぞえない（ほし そのものは へらない）
+  const t = D.progress.trip, over = tripStars(D) - GATE_CAP;
+  if (!t.open && over > 0) t.paused += over;
+  if (stageIndex(tripStars(D)) > before) growPending = true;
 }
 function ensureDaily(){
   const t = today();
@@ -867,16 +999,24 @@ const HOME_LINES = ['きょうも いっしょに けいさん しよう！', '�
 let homeLineOnce = null;
 function showHome(){
   screen = 'home'; ensureDaily();
-  const st = D.progress.stars, si = stageIndex(st), stage = STAGES[si], next = STAGES[si + 1];
-  const pct = next ? Math.round((st - stage.min) / (next.min - stage.min) * 100) : 100;
+  const st = tripStars(D), si = stageIndex(st), stage = STAGES[si], next = STAGES[si + 1];
+  // ひこうきで まっている あいだは、ほしの かわりに かけざん★1の かずで すすみを みせる
+  const gate = atGate(D), gm = D.progress.trip.mul;
+  const pct = gate ? Math.round(gm / GATE_MUL * 100) : next ? Math.round((st - stage.min) / (next.min - stage.min) * 100) : 100;
+  // とりの あいだは ぴよ そのもの。そとへ でたら、いる ばしょ（こっきなど）の まえに ちいさな ぴよを かさねる
+  const charaPic = stage.kind === 'bird' ? stage.e : '<span class="cplace">' + stage.e + '<span class="cpiyo">🐤</span></span>';
   const n = D.progress.review.length;
   let line = homeLineOnce || (nick() ? nick() + '、' + pick(HOME_LINES) : pick(HOME_LINES));
   homeLineOnce = null;
   render(
     topbar({gear: true}) +
     '<div class="hero"><div class="bubble" id="bubble">' + jp(line) + '</div>' +
-    '<button class="chara" id="chara" data-act="chara" aria-label="ぴよ">' + stage.e + '</button>' +
-    '<div class="grow"><span>' + stage.n + '</span><div class="growbar"><i style="width:' + pct + '%"></i></div><span>' + (next ? next.e : '🎉') + '</span></div></div>' +
+    '<button class="chara" id="chara" data-act="chara" aria-label="ぴよ">' + charaPic + '</button>' +
+    '<div class="where">' + esc(stage.n) + '</div>' +
+    '<div class="grow"><div class="growbar' + (gate ? ' gate' : '') + '"><i style="width:' + pct + '%"></i></div>' +
+      (next ? '<span class="gnext"><small>つぎ</small><b>' + next.e + '</b></span>' : '<span class="gnext"><b>🎉</b></span>') + '</div>' +
+    (gate ? '<div class="gleft gatel"><span class="ssym" style="background:var(--mul)">×</span> かけざん★1 あと ' + (GATE_MUL - gm) + 'もん</div>'
+      : next ? '<div class="gleft">あと ' + (next.min - st) + 'こ ⭐</div>' : '') + '</div>' +
     '<div class="missions"><div class="mtitle">きょうの おやくそく</div>' + D.daily.missions.map(missionCard).join('') + '</div>' +
     '<button class="btn play" data-act="ops">▶ あそぶ</button>' +
     '<div class="row3">' +
@@ -886,10 +1026,25 @@ function showHome(){
     '</div>'
   );
   bindGear();
-  if (growPending){
-    growPending = false;
-    modal({e: stage.e, title: 'ぴよが おおきく なった！', sub: stage.n + ' に なったよ', confetti: true, sound: true});
+  growPending = false;
+  const t = D.progress.trip;
+  // かけざん★1を ぜんぶ おえて とびたった ときの おいわい（1かい だけ）
+  if (t.open && !t.cheered){
+    t.cheered = true; save();
+    modal({e: '✈️', title: 'ぴよが ひこうきで とびたった！', sub: 'せかい いっしゅうに しゅっぱつ！', confetti: true, sound: true});
   }
+  // まだ おいわいして いない だんかいまで すすんでいたら、いまの だんかいを 1かい だけ おいわいする
+  if (si > (D.progress.seenStage | 0)){
+    D.progress.seenStage = si; save();
+    modal(Object.assign({confetti: true, sound: true}, stageCheer(stage)));
+  } else if (si < (D.progress.seenStage | 0)){ D.progress.seenStage = si; save(); }
+}
+function stageCheer(s){
+  if (s.kind === 'bird')    return {e: s.e, title: 'ぴよが おおきく なった！', sub: s.n + ' に なったよ'};
+  if (s.kind === 'place' && s.min === PLANE_MIN) return {e: s.e, title: 'ぴよが ひこうきに のった！', sub: 'かけざん★1を ' + GATE_MUL + 'もん せいかい したら とびたつよ'};
+  if (s.kind === 'place')   return {e: s.e, title: s.n === 'そと' ? 'ぴよが そとへ でた！' : 'ぴよが ' + s.n + 'に ' + s.v + '！', sub: s.n === 'そと' ? 'さんぽに しゅっぱつ！' : 'つぎは どこかな？'};
+  if (s.kind === 'country') return {e: s.e, title: 'ぴよが ' + s.n + 'に ついた！', sub: 'しゅとは ' + s.cap};
+  return {e: s.e, title: 'にっぽんに かえってきた！', sub: 'せかい いっしゅう できたね！'};
 }
 function missionCard(m){
   const def = MISSIONS[m.type];
@@ -1039,6 +1194,11 @@ function onCorrect(el){
   bumpMission('correct', 1);
   bumpMission('op', 1, m => m.op === p.op);
   addStars(gain); R.gained += gain;
+  // ひこうきで まっている あいだは、かけざん★1の せいかい（おさらいを のぞく）を かぞえる
+  if (p.op === 'mul' && p.level === 1 && !p.isReview && atGate(D)){
+    const t = D.progress.trip; t.mul++;
+    if (t.mul >= GATE_MUL) t.open = true;
+  }
   markPlayDay(); checkStickers(); save();
   SFX.correct();
   const q = $('#qmark'); if (q){ q.textContent = p.answer; fitProb(); }
@@ -1132,13 +1292,25 @@ function showStickers(){
   screen = 'stickers';
   const got = D.progress.stickers, has = s => got.indexOf(s.id) >= 0;
   const inPage = p => STICKERS.filter(s => SGROUPS.find(g => g.id === s.g).page === p);
+  const st = tripStars(D), visited = s => st >= s.min;   // くには たびの ほしで いった ことに なる
+  const lands = STAGES.filter(s => s.kind === 'country' || s.kind === 'goal');
   const tabs = SPAGES.map((pg, p) => { const list = inPage(p);
-    return '<button class="btn stab ' + (p === stickerPage ? 'on' : '') + '" data-act="stickerPage" data-arg="' + p + '"><span class="ste">' + pg.e + '</span><span class="stn">' + pg.n + '</span><span class="stc">' + list.filter(has).length + ' / ' + list.length + '</span></button>'; }).join('');
+    // 「せかい」は いった くにの かず、ほかは シールの かず
+    const c = p === 2 ? lands.filter(visited).length + ' / ' + lands.length : list.filter(has).length + ' / ' + list.length;
+    return '<button class="btn stab ' + (p === stickerPage ? 'on' : '') + '" data-act="stickerPage" data-arg="' + p + '"><span class="ste">' + pg.e + '</span><span class="stn">' + pg.n + '</span><span class="stc">' + c + '</span></button>'; }).join('');
+  // こっきの いちらん：ちいきごとに たたむ。ひらいて いるのは 1つだけ（さいしょは いま いる ちいき）
+  const curRegion = (STAGES[stageIndex(st)].region) || 'asia';
+  if (!openRegion) openRegion = curRegion;
+  const flags = stickerPage !== 2 ? '' : REGIONS.map(r => { const list = lands.filter(s => s.region === r.id), open = r.id === openRegion;
+    return '<button class="btn rrow ' + (open ? 'on' : '') + '" data-act="regionOpen" data-arg="' + r.id + '"><span class="re">' + r.e + '</span><span class="rn">' + r.n + '</span><span class="rc">' + list.filter(visited).length + ' / ' + list.length + '</span><span class="ra">' + (open ? '▲' : '▼') + '</span></button>' +
+      (open ? '<div class="fgrid">' + list.map(s => '<button class="flag ' + (visited(s) ? '' : 'no') + '" data-act="flagSay" data-arg="' + s.code + '" aria-label="' + (visited(s) ? esc(s.n) : 'まだ ひみつ') + '">' + s.e + '</button>').join('') + '</div>' : ''); }).join('');
   const groups = SGROUPS.filter(g => g.page === stickerPage).map(g => { const list = STICKERS.filter(s => s.g === g.id);
     return '<div class="sghead"><span>' + g.e + '</span><i></i><b>' + list.filter(has).length + ' / ' + list.length + '</b></div><div class="sgrid">' +
       list.map(s => { const h = has(s); return '<button class="sticker ' + (h ? '' : 'no') + '" data-act="stickerSay" data-arg="' + s.id + '"><span class="e">' + stickerIcon(s, h) + '</span><span class="n">' + (h ? stickerHTML(s) : '？') + '</span></button>'; }).join('') + '</div>'; }).join('');
-  render(topbar({back: 'home'}) + '<h2 class="title stitle">📒 シール <span class="scount">' + got.length + ' / ' + STICKERS.length + '</span></h2><div class="stabs">' + tabs + '</div>' + groups);
+  render(topbar({back: 'home'}) + '<h2 class="title stitle">📒 シール <span class="scount">' + got.length + ' / ' + STICKERS.length + '</span></h2><div class="stabs">' + tabs + '</div>' + groups +
+    (flags ? '<div class="sghead"><span>🚩</span><i></i><b>こっき</b></div><div class="rlist">' + flags + '</div>' : ''));
 }
+let openRegion = null;
 
 /* --- カレンダー --- */
 let calMonth = null;
@@ -1333,6 +1505,17 @@ const ACT = {
     const b = $('#bubble'); const t = pick(lines); if (b) b.innerHTML = jp(t); speak(t);
   },
   stickerPage: p => { SFX.tap(); stickerPage = +p; showStickers(); window.scrollTo(0, 0); },
+  regionOpen: id => { SFX.tap(); openRegion = openRegion === id ? '' : id; const y = window.scrollY; showStickers(); window.scrollTo(0, y); },
+  // いった くには なまえ・しゅと・ちいきを みせる。まだの くには「まだ ひみつ」
+  flagSay: code => {
+    SFX.tap(); const s = STAGES.find(x => x.code === code); if (!s) return;
+    if (tripStars(D) >= s.min){
+      const r = REGIONS.find(x => x.id === s.region);
+      // 「。」の あとで 改行される。ながい なまえは「・」の あとで おりかえせる ように する
+      modal({e: s.e, title: s.n.replace(/・/g, '・ '), sub: 'しゅと： ' + s.cap + '。ちいき： ' + (r.id === 'goal' ? 'アジア' : r.n)});
+      speak(s.n + '。 しゅとは ' + s.cap);
+    } else { modal({e: '❓', title: 'まだ ひみつ', sub: 'いったら わかるよ'}); speak('まだ ひみつ'); }
+  },
   stickerSay: id => { const s = STICKERS.find(x => x.id === id); if (!s) return; speak(D.progress.stickers.indexOf(id) >= 0 ? stickerName(s) : 'まだ ひみつ'); },
   say: () => sayProblem(),
   hint: () => {

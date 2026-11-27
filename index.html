@@ -679,9 +679,11 @@ const STICKERS = [
   {g: 'play', id: 'hint1',    e: '💡',             n: 'ヒントを／みた', ok: d => cnt(d).hintUsed >= 1},
   // ⑬ せかい いっしゅう（ふしめ だけ）
   {g: 'trip', id: 'out',   e: '🚪', n: 'そとへ／でた',         ok: d => tripStars(d) >= WALK_START},
+  // ちかくの いきさき（こうえん〜ビーチ）。WALK の 2ばんめから、ひこうきの 1つ まえまで
+  ...WALK.slice(1, -1).map(([e, n, v], i) => ({g: 'trip', id: 'walk' + (i + 1), e, n: n + 'に／' + v,
+    ok: d => tripStars(d) >= WALK_START + WALK_STEP * (i + 1)})),
   {g: 'trip', id: 'plane', e: '✈️', n: 'ひこうきに／のった',   ok: d => tripStars(d) >= PLANE_MIN},
-  ...REGIONS.filter(r => r.id !== 'goal').map(r => ({g: 'trip', id: 'rg-' + r.id, e: r.e, n: r.n + '／ぜんぶ まわった',
-    ok: d => tripStars(d) >= STAGES.filter(s => s.region === r.id).pop().min})),
+  // にっぽん（ゴール）に ついたら もらえる
   {g: 'trip', id: 'world', e: '🗺️', n: 'せかい いっしゅう／できた', ok: d => tripStars(d) >= STAGES[STAGES.length - 1].min},
   // シールの まいすうは、この シールより まえの はんていで ふえた ぶんも かぞえる（いちばん さいごに おく）
   ...[10, 30, 50, 80].map(x => ({g: 'play', id: 'col' + x, e: '📒', b: String(x), n: 'シールを／' + x + 'まい あつめた', ok: d => d.progress.stickers.length >= x}))
@@ -1307,7 +1309,7 @@ function showStickers(){
   const groups = SGROUPS.filter(g => g.page === stickerPage).map(g => { const list = STICKERS.filter(s => s.g === g.id);
     return '<div class="sghead"><span>' + g.e + '</span><i></i><b>' + list.filter(has).length + ' / ' + list.length + '</b></div><div class="sgrid">' +
       list.map(s => { const h = has(s); return '<button class="sticker ' + (h ? '' : 'no') + '" data-act="stickerSay" data-arg="' + s.id + '"><span class="e">' + stickerIcon(s, h) + '</span><span class="n">' + (h ? stickerHTML(s) : '？') + '</span></button>'; }).join('') + '</div>'; }).join('');
-  render(topbar({back: 'home'}) + '<h2 class="title stitle">📒 シール <span class="scount">' + got.length + ' / ' + STICKERS.length + '</span></h2><div class="stabs">' + tabs + '</div>' + groups +
+  render(topbar({back: 'home'}) + '<h2 class="title stitle">📒 シール <span class="scount">' + STICKERS.filter(has).length + ' / ' + STICKERS.length + '</span></h2><div class="stabs">' + tabs + '</div>' + groups +
     (flags ? '<div class="sghead"><span>🚩</span><i></i><b>こっき</b></div><div class="rlist">' + flags + '</div>' : ''));
 }
 let openRegion = null;

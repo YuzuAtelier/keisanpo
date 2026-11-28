@@ -15,6 +15,7 @@
   --add:#FF8A3D;--sub:#3D8BFF;--mul:#22B866;--div:#9B5DE5;--mix:#F2A900;
   --bg:#FFF7E8;--ink:#4A3B2A;--card:#FFFFFF;--muted:#B5A48C;--soft:#FFEBC9;--good:#22B866;--line:#F0E2C8;
   --subink:#7E6548; /* 説明の文字（うすすぎず、本文よりひかえめ） */
+  --quiz:#1FA2C4; /* せかい クイズ（けいさんの 4しょくと かさならない みずいろ） */
 }
 .jp .w{display:inline-block;text-indent:0}
 /* 2行に なるときは 行の ながさを そろえる（「なるよ」だけ 1行に のこる、を ふせぐ） */
@@ -95,6 +96,23 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
 .opsym{font-size:76px;font-weight:900;line-height:1}
 .opname{font-size:26px;font-weight:900}
 .opemoji{font-size:26px}
+/* せかい クイズ */
+.optile.quiz{grid-column:1/-1;min-height:104px;flex-direction:row;gap:14px}
+.optile.quiz .opsym{font-size:56px}
+.qzteaser{font-size:16px;font-weight:900;color:var(--quiz);background:#E3F6FB;border-radius:999px;padding:4px 14px;text-align:center}
+.qzflag{font-size:96px;line-height:1.1}
+.qzflag.small{font-size:64px}
+.qzname{font-size:clamp(24px,7.4vw,32px);font-weight:900;text-align:center;line-height:1.3}
+.qzask{font-size:21px;font-weight:900;color:var(--subink);text-align:center}
+.qzchoices{display:flex;flex-direction:column;gap:10px}
+.qzc{min-height:64px;font-size:clamp(19px,5.8vw,24px);font-weight:900;border-radius:20px;background:var(--card);box-shadow:0 5px 0 rgba(74,59,42,.14);padding:8px 14px;line-height:1.3;text-align:center}
+.qzc .w{max-width:100%;overflow-wrap:anywhere}
+.qzc:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(74,59,42,.14)}
+.qzc.wrong{opacity:.3;pointer-events:none}
+.qzc.right{background:var(--good);color:#fff;animation:pop .4s}
+.qzlv .lvstars{min-width:56px}
+.qzlv .lvdesc{white-space:normal;font-size:clamp(19px,5.6vw,24px)}
+.qzcount{font-size:16px;font-weight:900;color:var(--subink);white-space:nowrap}
 
 /* level select */
 .modesw{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -592,6 +610,9 @@ const GATE_CAP = PLANE_MIN + COUNTRY_STEP - 1;   // とまっている あいだ
 // たびの すすみに つかう ほし（まっている あいだに ふえた ぶんを のぞく）
 function tripStars(d){ return d.progress.stars - ((d.progress.trip && d.progress.trip.paused) | 0); }
 function atGate(d){ return tripStars(d) >= PLANE_MIN && !d.progress.trip.open; }
+// rounds＝あそんだ かいすう、tried・firstOk＝1かいめの こたえの かず・せいかい、correct＝せいかいの ごうけい（やりなおしも）、
+// perfect＝★1〜★3で 5もん ぜんぶ せいかいした かいすう、solved＝せいかい した ことの ある くに、miss＝くにごとの まちがい
+function quizStat(){ return {rounds: 0, tried: 0, firstOk: 0, correct: 0, perfect: [0, 0, 0], solved: [], miss: {}}; }
 // ISOの 2もじから こっきの えもじを つくる（Android・iPhone で こっきに なる）
 function flagOf(code){ return String.fromCodePoint(...[...code].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)); }
 const STAGES = [
@@ -619,7 +640,7 @@ const SGROUPS = [
   {id: 'streak', page: 0, e: '🔥'}, {id: 'perfect', page: 0, e: '💯'},
   {id: 'review', page: 1, e: '🔁'}, {id: 'mission', page: 1, e: '🌸'}, {id: 'day', page: 1, e: '📅'},
   {id: 'month', page: 1, e: '🎍'}, {id: 'star', page: 1, e: '⭐'}, {id: 'piyo', page: 1, e: '🐣'}, {id: 'play', page: 1, e: '🔢'},
-  {id: 'trip', page: 2, e: '✈️'}
+  {id: 'trip', page: 2, e: '✈️'}, {id: 'quiz', page: 2, e: '🌐'}
 ];
 const STICKERS = [
   // ① せいかいの ごうけい
@@ -685,6 +706,14 @@ const STICKERS = [
   {g: 'trip', id: 'plane', e: '✈️', n: 'ひこうきに／のった',   ok: d => tripStars(d) >= PLANE_MIN},
   // にっぽん（ゴール）に ついたら もらえる
   {g: 'trip', id: 'world', e: '🗺️', n: 'せかい いっしゅう／できた', ok: d => tripStars(d) >= STAGES[STAGES.length - 1].min},
+  // ⑭ せかい クイズ（こっき・しゅと それぞれ 5こ ＋ かいすう 6こ）
+  ...[['flag', 'f', '🚩', 'こっき'], ['cap', 'c', '🏛️', 'しゅと']].flatMap(([t, k, e, nm]) => [
+    {g: 'quiz', id: 'q' + k + '1', e, n: 'はじめての／' + nm + ' クイズ', ok: d => d.progress.quiz[t].rounds >= 1},
+    ...[1, 2, 3].map(lv => ({g: 'quiz', id: 'q' + k + 'pf' + lv, e, b: '★' + lv, n: nm + '★' + lv + '／ぜんぶ せいかい', ok: d => d.progress.quiz[t].perfect[lv - 1] >= 1})),
+    {g: 'quiz', id: 'q' + k + 'dr', e: '🎓', n: nm + '／はかせ', ok: d => d.progress.quiz[t].solved.length >= REGIONS.reduce((n, r) => n + r.list.length, 0)}
+  ]),
+  ...[10, 30, 50, 100].map(x => ({g: 'quiz', id: 'qr' + x, e: '🌐', b: String(x), n: 'クイズ／' + x + 'かい あそんだ', ok: d => d.progress.quiz.flag.rounds + d.progress.quiz.cap.rounds >= x})),
+  ...[100, 500].map(x => ({g: 'quiz', id: 'qok' + x, e: '⭕', b: String(x), n: 'クイズ／' + x + 'もん せいかい', ok: d => d.progress.quiz.flag.correct + d.progress.quiz.cap.correct >= x})),
   // シールの まいすうは、この シールより まえの はんていで ふえた ぶんも かぞえる（いちばん さいごに おく）
   ...[10, 30, 50, 80].map(x => ({g: 'play', id: 'col' + x, e: '📒', b: String(x), n: 'シールを／' + x + 'まい あつめた', ok: d => d.progress.stickers.length >= x}))
 ];
@@ -726,6 +755,8 @@ function defaultData(){
       seenStage: 0,   // おいわいを みせた せいちょうの だんかい（ホームで これより すすんでいたら おいわいする）
       // せかい いっしゅうの ひこうき：paused＝まっている あいだに ふえた ほし、mul＝かけざん★1の せいかい、open＝とびたった、cheered＝とびたつ おいわいを みせた
       trip: {paused: 0, mul: 0, open: false, cheered: false},
+      // せかい クイズ：flag＝こっき、cap＝しゅと。deck・last・lastCh は おなじ もんだい・せんたくしが つづかない ための きろく
+      quiz: {flag: quizStat(), cap: quizStat(), deck: {}, last: {}, lastCh: {}, notified: []},
       lastOpenDay: null,
       recent: {},     // 計算・段階ごとに さいきん出た問題（たしざん・ひきざん）
       roundSeq: 0,    // あそんだ回の通し番号（おさらいを 1回 あけるため）
@@ -1015,6 +1046,8 @@ function showHome(){
     '<div class="hero"><div class="bubble" id="bubble">' + jp(line) + '</div>' +
     '<button class="chara" id="chara" data-act="chara" aria-label="ぴよ">' + charaPic + '</button>' +
     '<div class="where">' + esc(stage.n) + '</div>' +
+    // ひこうきに ついてから クイズが ひらくまでは、よこくを だす
+    (st >= PLANE_MIN && !quizOpen(D) ? '<div class="qzteaser">' + QUIZ_TEASER + '</div>' : '') +
     '<div class="grow"><div class="growbar' + (gate ? ' gate' : '') + '"><i style="width:' + pct + '%"></i></div>' +
       (next ? '<span class="gnext"><small>つぎ</small><b>' + next.e + '</b></span>' : '<span class="gnext"><b>🎉</b></span>') + '</div>' +
     (gate ? '<div class="gleft gatel"><span class="ssym" style="background:var(--mul)">×</span> かけざん★1 あと ' + (GATE_MUL - gm) + 'もん</div>'
@@ -1040,6 +1073,7 @@ function showHome(){
     D.progress.seenStage = si; save();
     modal(Object.assign({confetti: true, sound: true}, stageCheer(stage)));
   } else if (si < (D.progress.seenStage | 0)){ D.progress.seenStage = si; save(); }
+  quizNotice();
 }
 function stageCheer(s){
   if (s.kind === 'bird')    return {e: s.e, title: 'ぴよが おおきく なった！', sub: s.n + ' に なったよ'};
@@ -1062,6 +1096,7 @@ function showOps(){
   screen = 'ops';
   render(topbar({back: 'home'}) + '<h2 class="title">どの けいさん？</h2><div class="opgrid">' +
     enabledOps().map(k => '<button class="optile" style="--c:var(--' + k + ')" data-act="pickOp" data-arg="' + k + '"><span class="opsym">' + OPS[k].sym + '</span><span class="opname">' + OPS[k].name + '</span><span class="opemoji">' + OPS[k].pic + '</span></button>').join('') +
+    (quizOpen(D) ? '<button class="optile quiz" style="--c:var(--quiz)" data-act="quiz"><span class="opsym">🌐</span><span class="opname">せかい クイズ</span></button>' : '') +
     '</div>');
 }
 
@@ -1309,10 +1344,186 @@ function showStickers(){
   const groups = SGROUPS.filter(g => g.page === stickerPage).map(g => { const list = STICKERS.filter(s => s.g === g.id);
     return '<div class="sghead"><span>' + g.e + '</span><i></i><b>' + list.filter(has).length + ' / ' + list.length + '</b></div><div class="sgrid">' +
       list.map(s => { const h = has(s); return '<button class="sticker ' + (h ? '' : 'no') + '" data-act="stickerSay" data-arg="' + s.id + '"><span class="e">' + stickerIcon(s, h) + '</span><span class="n">' + (h ? stickerHTML(s) : '？') + '</span></button>'; }).join('') + '</div>'; }).join('');
-  render(topbar({back: 'home'}) + '<h2 class="title stitle">📒 シール <span class="scount">' + STICKERS.filter(has).length + ' / ' + STICKERS.length + '</span></h2><div class="stabs">' + tabs + '</div>' + groups +
+  render(topbar({back: 'home'}) + '<h2 class="title stitle">📒 シール <span class="scount">' + STICKERS.filter(has).length + ' / ' + STICKERS.length + '</span></h2><div class="stabs">' + tabs + '</div>' +
+    (stickerPage === 2 && !quizOpen(D) ? '<div class="qzteaser">' + QUIZ_TEASER + '</div>' : '') + groups +
     (flags ? '<div class="sghead"><span>🚩</span><i></i><b>こっき</b></div><div class="rlist">' + flags + '</div>' : ''));
 }
 let openRegion = null;
+
+/* ============================================================
+   せかい クイズ（たびで まわりおえた ちいきの くにが でる）
+   ============================================================ */
+const QUIZ_N = 5;   // 1かいの もんだいの かず
+const QUIZ_TEASER = '🌐 アジアを まわりおえたら クイズが ひらくよ';
+// ★1：アジアの くには ぜんぶ ＋ ほかの ちいきの サッカーW杯に でた ことの ある くに（2026ねん たいかい まで。いま ある くにだけ）
+const WC = new Set(('IR IQ KW SA AE QA JO IL TR ' +
+  'AT BE BA BG HR CZ DK GB FR DE GR HU IS IE IT NL NO PL PT RO RU RS SK SI ES SE CH UA ' +
+  'DZ AO CM CI CD EG GH MA NG SN ZA TG TN CV ' +
+  'AR BO BR CL CO EC PY PE UY ' +
+  'CA CR CU SV HT HN JM MX PA TT US ' +
+  'AU NZ').split(' '));
+// ほとんど おなじに みえる こっき（★1・★2の こっき クイズでは、おなじ もんだいの せんたくしに いれない）
+const LOOKALIKE = [['ID', 'MC', 'PL', 'SG'], ['TD', 'RO', 'AD', 'MD'], ['IE', 'CI', 'IT', 'MX', 'NE', 'IN', 'HU'],
+  ['NL', 'LU', 'RU', 'SI', 'SK', 'RS', 'FR', 'HR'], ['AU', 'NZ'], ['SN', 'ML', 'GN', 'CM', 'GH', 'BO', 'LT', 'ET'],
+  ['CO', 'EC', 'VE'], ['EG', 'IQ', 'SY', 'YE', 'SD'], ['AE', 'KW', 'JO'], ['TN', 'TR'], ['MY', 'US', 'LR'],
+  ['NO', 'IS', 'DK', 'FI', 'SE'], ['HT', 'LI'], ['AT', 'LV', 'LB'], ['BE', 'DE']];
+function lookalike(a, b){ return LOOKALIKE.some(g => g.indexOf(a) >= 0 && g.indexOf(b) >= 0); }
+const QTYPE = {flag: {e: '🚩', n: 'こっき'}, cap: {e: '🏛️', n: 'しゅと'}};
+const LANDS = STAGES.filter(s => s.kind === 'country' || s.kind === 'goal');
+const qRegion = s => s.region === 'goal' ? 'asia' : s.region;   // にっぽんは アジアに いれる
+// その ちいきを たびで まわりおえたか（さいごの くにに ついたら）
+function quizRegionDone(d, rid){ const l = STAGES.filter(s => s.region === rid); return l.length > 0 && tripStars(d) >= l[l.length - 1].min; }
+function quizOpen(d){ return quizRegionDone(d, 'asia'); }
+function quizLands(d){ return LANDS.filter(s => quizRegionDone(d, s.region)); }
+function quizPool(d, lv, rid){
+  const open = quizLands(d);
+  if (lv === 1) return open.filter(s => qRegion(s) === 'asia' || WC.has(s.code));
+  if (lv === 2) return open.filter(s => qRegion(s) === rid);
+  return open;
+}
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// 1かいぶんの くにを えらぶ。ぜんぶ でるまで おなじ くには でない（1しゅう したら また さいしょから。まえの かいの くには さける）
+function makeQuizRound(d, type, lv, rid){
+  const q = d.progress.quiz, key = type + lv + (rid || ''), pool = quizPool(d, lv, rid);
+  const seen = new Set(q.deck[key] || []), last = new Set(q.last[key] || []);
+  let pick = shuffle(pool.filter(s => !seen.has(s.code))).slice(0, QUIZ_N), cycle = [...seen];
+  if (pick.length < QUIZ_N){
+    cycle = [];   // 1しゅう おわり
+    const more = shuffle(pool.filter(s => pick.indexOf(s) < 0 && !last.has(s.code)));
+    const rest = shuffle(pool.filter(s => pick.indexOf(s) < 0 && last.has(s.code)));
+    const add = more.concat(rest).slice(0, QUIZ_N - pick.length);
+    pick = pick.concat(add); cycle = pick.map(s => s.code);   // この かいの くには つぎの しゅうでも すぐには でない
+  } else cycle = cycle.concat(pick.map(s => s.code));
+  q.deck[key] = cycle; q.last[key] = pick.map(s => s.code);
+  return pick;
+}
+// せんたくし 4つ（こたえ＋3つ）。なるべく おなじ ちいきから 2つ、ほかは ばらばらに。まえと おなじ くみあわせに ならない ように する
+function makeQuizChoices(d, type, ans, lv, rid){
+  const q = d.progress.quiz, from = lv === 3 ? quizLands(d) : quizPool(d, lv, rid);
+  const okPair = (a, b) => a.code !== b.code && (type === 'flag' ? !(lv < 3 && lookalike(a.code, b.code)) : a.cap !== b.cap);
+  const pickSet = strict => {
+    const cands = shuffle(from.filter(s => strict ? okPair(ans, s) : s.code !== ans.code));
+    const near = cands.filter(s => qRegion(s) === qRegion(ans)), far = cands.filter(s => qRegion(s) !== qRegion(ans));
+    const order = near.slice(0, 2).concat(shuffle(far.concat(near.slice(2))));
+    const out = [];
+    for (const s of order){ if (out.length >= 3) break; if (!strict || out.every(o => okPair(o, s))) out.push(s); }
+    return out;
+  };
+  const lastKey = type + ans.code, before = q.lastCh[lastKey];
+  let out = pickSet(true);
+  if (out.length < 3) out = pickSet(false);
+  if (before && out.map(s => s.code).sort().join() === before){ const again = pickSet(true); if (again.length === 3) out = again; }
+  q.lastCh[lastKey] = out.map(s => s.code).sort().join();
+  return shuffle(out.concat([ans]));
+}
+
+let qz = null, qzSel = {type: 'flag'};
+function showQuizMenu(){
+  screen = 'quizmenu';
+  const total = LANDS.length, q = D.progress.quiz;
+  render(topbar({back: 'ops'}) + '<h2 class="title">どの クイズ？</h2><div class="opgrid">' +
+    Object.keys(QTYPE).map(t => '<button class="optile" style="--c:var(--quiz)" data-act="qzType" data-arg="' + t + '"><span class="opsym">' + QTYPE[t].e + '</span><span class="opname">' + QTYPE[t].n + '</span><span class="opemoji">🎓 ' + q[t].solved.length + ' / ' + total + '</span></button>').join('') +
+    '</div>');
+}
+function showQuizLevels(){
+  screen = 'quizlv';
+  const t = qzSel.type, n1 = quizPool(D, 1).length, n3 = quizPool(D, 3).length;
+  render('<div style="--c:var(--quiz);display:contents">' + topbar({back: 'quiz'}) + '<h2 class="title">' + QTYPE[t].e + ' ' + QTYPE[t].n + ' クイズ</h2><div class="levels qzlv">' +
+    '<button class="lvl" data-act="qzStart" data-arg="1"><span class="lvstars">★</span><span class="lvdesc">⚽ ワールドカップ</span><span class="qzcount">くに ' + n1 + '</span></button>' +
+    '<button class="lvl" data-act="qzRegions"><span class="lvstars">★★</span><span class="lvdesc">🌏 ちいきを えらぶ</span><span class="qzcount">▶</span></button>' +
+    '<button class="lvl" data-act="qzStart" data-arg="3"><span class="lvstars">★★★</span><span class="lvdesc">🌐 ぜんぶ</span><span class="qzcount">くに ' + n3 + '</span></button>' +
+    '</div></div>');
+}
+function showQuizRegions(){
+  screen = 'quizrg';
+  render('<div style="--c:var(--quiz);display:contents">' + topbar({back: 'qzLevels'}) + '<h2 class="title">🌏 どの ちいき？</h2><div class="levels qzlv">' +
+    REGIONS.filter(r => r.id !== 'goal').map(r => {
+      const open = quizRegionDone(D, r.id), n = quizPool(D, 2, r.id).length;
+      return open ? '<button class="lvl" data-act="qzRegion" data-arg="' + r.id + '"><span class="lvstars">' + r.e + '</span><span class="lvdesc">' + r.n + '</span><span class="qzcount">くに ' + n + '</span></button>'
+        : '<button class="lvl locked" data-act="qzLocked"><span class="lvstars">' + r.e + '</span><span class="lvdesc">' + r.n + '</span><span class="lock">🔒</span></button>';
+    }).join('') + '</div></div>');
+}
+function startQuiz(type, lv, rid){
+  qzSel = {type, lv, rid};
+  qz = {type, lv, rid, items: makeQuizRound(D, type, lv, rid), i: 0, results: [], first: 0};
+  save(); showQuizQuestion();
+}
+function showQuizQuestion(){
+  screen = 'quizq';
+  const s = qz.items[qz.i];
+  qz.tries = 0; qz.locked = false; qz.counted = false;
+  qz.choices = makeQuizChoices(D, qz.type, s, qz.lv, qz.rid);
+  const dots = qz.items.map((_, i) => '<i class="' + (i === qz.i ? 'cur' : (qz.results[i] || '')) + '"></i>').join('');
+  const label = c => qz.type === 'flag' ? c.n.replace(/・/g, '・ ') : c.cap;
+  const ask = qz.type === 'flag' ? '<div class="qzflag">' + s.e + '</div><div class="qzask">どこの こっき？</div>'
+    : '<div class="qzflag small">' + s.e + '</div><div class="qzname">' + jp(s.n.replace(/・/g, '・ ')) + '</div><div class="qzask">しゅとは どこ？</div>';
+  render('<div style="--c:var(--quiz);display:contents">' +
+    '<div class="qhead"><button class="btn icon" data-act="quit" aria-label="やめる">🏠</button><div class="progress">' + dots + '</div></div>' +
+    '<div class="qcard">' + ask + (canSpeak && D.settings.speech ? '<div class="qtools"><button class="tool" data-act="qzSay" aria-label="よみあげ">🔊</button></div>' : '') + '</div>' +
+    '<div class="feedback" id="fb"></div>' +
+    '<div class="qzchoices" id="answer">' + qz.choices.map(c => '<button class="qzc" data-act="qzChoose" data-arg="' + c.code + '">' + jp(label(c)) + '</button>').join('') + '</div></div>');
+}
+function sayQuiz(){
+  const s = qz.items[qz.i], names = qz.choices.map(c => qz.type === 'flag' ? c.n : c.cap).join('、 ');
+  speak((qz.type === 'flag' ? 'どこの こっき？ ' : s.n + 'の しゅとは どこ？ ') + names);
+}
+function quizAnswer(code, el){
+  if (!qz || qz.locked) return;
+  const s = qz.items[qz.i], st = D.progress.quiz[qz.type], first = qz.tries === 0;
+  if (!qz.counted){ qz.counted = true; st.tried++; }
+  const fb = $('#fb');
+  if (code === s.code){
+    qz.locked = true; qz.results[qz.i] = first ? 'ok' : 'retry';
+    if (first){ qz.first++; st.firstOk++; }
+    st.correct++;
+    if (st.solved.indexOf(s.code) < 0) st.solved.push(s.code);
+    checkStickers(); save();
+    SFX.correct(); if (el) el.classList.add('right');
+    fb.className = 'feedback good'; fb.innerHTML = jp('⭕ ' + pick(PRAISE));
+    setTimeout(nextQuiz, 1300);
+    return;
+  }
+  qz.tries++;
+  if (qz.tries === 1) st.miss[s.code] = (st.miss[s.code] | 0) + 1;
+  save(); SFX.miss();
+  if (qz.tries === 1){ fb.className = 'feedback soft'; fb.innerHTML = jp('おしい！ もういちど'); if (el) el.classList.add('wrong'); return; }
+  qz.locked = true; qz.results[qz.i] = 'miss';
+  const right = qz.type === 'flag' ? s.n : s.cap;
+  fb.className = 'feedback soft'; fb.innerHTML = '<span class="reveal">こたえは <b>' + esc(right) + '</b></span>';
+  document.querySelectorAll('.qzc').forEach(b => b.classList.add(b.dataset.arg === s.code ? 'right' : 'wrong'));
+  speak('こたえは ' + right);
+  $('#answer').insertAdjacentHTML('beforeend', '<button class="btn nextbtn" data-act="qzNext">つぎへ ▶</button>');
+}
+function nextQuiz(){ qz.i++; if (qz.i >= qz.items.length) finishQuiz(); else showQuizQuestion(); }
+function finishQuiz(){
+  const st = D.progress.quiz[qz.type], n = qz.items.length;
+  st.rounds++;
+  if (qz.first === n) st.perfect[qz.lv - 1]++;
+  checkStickers(); save();
+  screen = 'quizres';
+  const ratio = qz.first / n, stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : 1;
+  const msg = ratio === 1 ? 'ぜんぶ せいかい！ すごい！' : ratio >= 0.6 ? 'よく しってるね！' : 'さいごまで できて えらい！';
+  render('<div style="--c:var(--quiz);display:contents">' + topbar() + '<div class="result">' +
+    // クイズでは ほしは もらえないので、ひょうかは ⭐ ではなく メダルで みせる
+    '<div class="bigstars">' + [0, 1, 2].map(i => '<span class="' + (i < stars ? '' : 'off') + '">🎖️</span>').join('') + '</div>' +
+    '<div class="rtext">' + jp((nick() ? nick() + '、' : '') + msg) + '</div>' +
+    '<div class="rsub">' + jp(n + 'もんの うち ' + qz.first + 'もん せいかい') + '</div>' +
+    '<div class="rsub">' + jp('🎓 ' + QTYPE[qz.type].n + ' ' + st.solved.length + ' / ' + LANDS.length) + '</div>' +
+    '<div class="rbtns"><button class="btn primary" data-act="qzAgain">🔁 もういちど</button><button class="btn" data-act="quiz">🌐 クイズ えらび</button><button class="btn" data-act="home">🏠 ホームへ</button></div>' +
+    '</div></div>');
+  SFX.fanfare(); if (ratio === 1) confetti(); speak(msg);
+}
+// あたらしく ひらいた ちいきを おしらせ（ホームで）
+function quizNotice(){
+  const q = D.progress.quiz;
+  REGIONS.forEach(r => {
+    if (q.notified.indexOf(r.id) >= 0 || !quizRegionDone(D, r.id)) return;
+    q.notified.push(r.id);
+    if (r.id === 'asia') modal({e: '🌐', title: 'クイズが ひらいたよ！', sub: 'あそぶ から えらんでね', confetti: true, sound: true});
+    else if (r.id !== 'goal') toast('🌐', r.n + 'の クイズが ひらいたよ！');
+  });
+  save();
+}
 
 /* --- カレンダー --- */
 let calMonth = null;
@@ -1434,6 +1645,7 @@ function showParent(){
       '<div class="prow" style="display:block"><div style="margin-bottom:4px">おさらい中の問題（最近10問）</div><div class="mistakes">' + mistakes + '</div>' +
       '<p class="pnote">まちがえた問題は「おさらい」に入り、2回正解すると外れます。</p></div>' +
     '</div>' +
+    quizParentHTML() +
     // 準備する
     '<div class="psec"><h3>子どもの呼び名</h3><p class="pdesc">ほめるときなどに、ぴよが名前で呼びかけます。</p><div class="prow"><label for="nick">ひらがなで（例：たろう）</label><input type="text" id="nick" data-set="nickname" maxlength="8" value="' + esc(D.profile.nickname) + '"></div></div>' +
     '<div class="psec"><h3>出題する計算</h3><p class="pdesc">年齢に合わない計算は、オフにすると「どの けいさん？」の画面に出なくなります。</p>' +
@@ -1450,6 +1662,22 @@ function showParent(){
       '<div class="pbtns"><button class="pbtn" data-act="export">書き出し（JSON）</button><button class="pbtn" data-act="import">読み込み</button><button class="pbtn" data-act="changePin">暗証番号の変更</button><button class="pbtn danger" data-act="resetAll">すべてリセット</button></div></div>' +
     '<p class="pnote" style="text-align:center">けいさんぽ v0.1（プロトタイプ）</p>' +
     '</div>');
+}
+// おうちの人の画面：せかい クイズの成績（見守りに必要な分だけ）
+function quizParentHTML(){
+  const q = D.progress.quiz, name = {flag: '国旗クイズ', cap: '首都クイズ'};
+  let body;
+  if (!quizOpen(D)) body = '<p class="pnote" style="margin:0">まだ開いていません。世界一周の旅でアジアをまわり終えると開き、そのあと地域をまわり終えるたびに、出題される国が増えます。</p>';
+  else {
+    body = Object.keys(name).map(t => { const s = q[t];
+      return '<div class="prow"><span>' + name[t] + '</span><b style="text-align:right">' + s.rounds + '回 ／ 正解率 ' + (s.tried ? Math.round(s.firstOk / s.tried * 100) + '%' : '–') + '<br><small style="color:#999">正解したことのある国 ' + s.solved.length + ' / ' + LANDS.length + '</small></b></div>'; }).join('');
+    const miss = {};
+    Object.keys(name).forEach(t => Object.keys(q[t].miss).forEach(c => { miss[c] = (miss[c] | 0) + q[t].miss[c]; }));
+    const top = Object.keys(miss).sort((a, b) => miss[b] - miss[a]).slice(0, 5).map(c => { const s = LANDS.find(x => x.code === c); return s ? s.e + ' ' + s.n + '（' + miss[c] + '回）' : ''; }).filter(Boolean).join('　/　') || 'なし';
+    body += '<div class="prow" style="display:block"><div style="margin-bottom:4px">よくまちがえる国</div><div class="mistakes">' + top + '</div></div>' +
+      '<p class="pnote">1回5問です。正解率は1回目の答えで計算しています。クイズでは ほしは増えません（計算の記録とは別です）。</p>';
+  }
+  return '<div class="psec"><h3>せかいクイズ</h3><p class="pdesc">世界一周でまわった国の国旗・首都を覚えるクイズです。</p>' + body + '</div>';
 }
 function onSetting(el){
   const key = el.dataset.set, S = D.settings;
@@ -1507,6 +1735,18 @@ const ACT = {
     const b = $('#bubble'); const t = pick(lines); if (b) b.innerHTML = jp(t); speak(t);
   },
   stickerPage: p => { SFX.tap(); stickerPage = +p; showStickers(); window.scrollTo(0, 0); },
+  // せかい クイズ
+  quiz: () => { SFX.tap(); showQuizMenu(); },
+  qzType: t => { SFX.tap(); qzSel.type = t; showQuizLevels(); },
+  qzLevels: () => { SFX.tap(); showQuizLevels(); },
+  qzStart: lv => { SFX.tap(); startQuiz(qzSel.type, +lv); },
+  qzRegions: () => { SFX.tap(); showQuizRegions(); },
+  qzRegion: rid => { SFX.tap(); startQuiz(qzSel.type, 2, rid); },
+  qzLocked: (_, el) => { SFX.miss(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); speak('たびで まわりおえたら ひらくよ'); },
+  qzChoose: (code, el) => quizAnswer(code, el),
+  qzSay: () => sayQuiz(),
+  qzNext: () => { SFX.tap(); nextQuiz(); },
+  qzAgain: () => { SFX.tap(); startQuiz(qz.type, qz.lv, qz.rid); },
   regionOpen: id => { SFX.tap(); openRegion = openRegion === id ? '' : id; const y = window.scrollY; showStickers(); window.scrollTo(0, y); },
   // いった くには なまえ・しゅと・ちいきを みせる。まだの くには「まだ ひみつ」
   flagSay: code => {

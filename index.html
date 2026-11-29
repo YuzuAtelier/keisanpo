@@ -99,7 +99,8 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
 /* せかい クイズ */
 .optile.quiz{grid-column:1/-1;min-height:104px;flex-direction:row;gap:14px}
 .optile.quiz .opsym{font-size:56px}
-.qzteaser{font-size:16px;font-weight:900;color:var(--quiz);background:#E3F6FB;border-radius:999px;padding:4px 14px;text-align:center}
+.qzteaser{font-size:16px;font-weight:900;color:var(--quiz);background:#E3F6FB;border-radius:18px;padding:4px 14px;text-align:center}
+.qzteaser .qzl{display:inline-block;white-space:nowrap}
 .qzflag{font-size:96px;line-height:1.1}
 .qzflag.small{font-size:64px}
 .qzname{font-size:clamp(24px,7.4vw,32px);font-weight:900;text-align:center;line-height:1.3}
@@ -1354,7 +1355,7 @@ let openRegion = null;
    せかい クイズ（たびで まわりおえた ちいきの くにが でる）
    ============================================================ */
 const QUIZ_N = 5;   // 1かいの もんだいの かず
-const QUIZ_TEASER = '🌐 アジアを まわりおえたら クイズが ひらくよ';
+const QUIZ_TEASER = '<span class="qzl">🌐 アジアを まわりおえたら</span> <span class="qzl">クイズが ひらくよ</span>';
 // ★1：アジアの くには ぜんぶ ＋ ほかの ちいきの サッカーW杯に でた ことの ある くに（2026ねん たいかい まで。いま ある くにだけ）
 const WC = new Set(('IR IQ KW SA AE QA JO IL TR ' +
   'AT BE BA BG HR CZ DK GB FR DE GR HU IS IE IT NL NO PL PT RO RU RS SK SI ES SE CH UA ' +

@@ -948,7 +948,8 @@ function openModal(){
   el.innerHTML = '<div class="mbox ' + (o.parent ? 'parentbox' : '') + '">' +
     (o.e ? '<div class="me">' + o.e + '</div>' : '') +
     (o.title ? '<div class="mt">' + (o.parent ? o.title : jp(o.title)) + '</div>' : '') +
-    (o.sub ? '<div class="ms">' + (o.parent ? o.sub : jp(o.sub)) + '</div>' : '') +
+    // sub を ならび（はいれつ）で わたすと、「。」を つけずに 1つずつ 行を かえる
+    (o.sub ? '<div class="ms">' + (o.parent ? o.sub : Array.isArray(o.sub) ? o.sub.map(jp).join('<br>') : jp(o.sub)) + '</div>' : '') +
     '<div class="mbtns">' + btns.map((b, i) => '<button class="btn ' + (b.primary ? 'primary' : '') + '" data-mi="' + i + '">' + b.label + '</button>').join('') + '</div></div>';
   el.classList.add('show');
   el.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
@@ -1923,7 +1924,7 @@ const ACT = {
     if (tripStars(D) >= s.min){
       const r = REGIONS.find(x => x.id === s.region);
       // 「。」の あとで 改行される。ながい なまえは「・」の あとで おりかえせる ように する
-      modal({e: s.e, title: s.n.replace(/・/g, '・ '), sub: 'しゅと： ' + s.cap + '。ちいき： ' + (r.id === 'goal' ? 'アジア' : r.n)});
+      modal({e: s.e, title: s.n.replace(/・/g, '・ '), sub: ['しゅと： ' + s.cap, 'ちいき： ' + (r.id === 'goal' ? 'アジア' : r.n)]});
       speak(s.n + '。 しゅとは ' + s.cap);
     } else { modal({e: '❓', title: 'まだ ひみつ', sub: 'いったら わかるよ'}); speak('まだ ひみつ'); }
   },

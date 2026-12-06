@@ -184,6 +184,8 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
 .lvl.locked{background:#EFE6D6;border-left-color:#CDBFA8}
 .lvl.locked .lvdesc,.lvl.locked .lvstars{opacity:.35}
 .lock{font-size:32px}
+.lvmain{flex:1;display:flex;flex-direction:column;min-width:0}
+.lvleft{align-self:flex-start;margin-top:2px;background:var(--c);color:#fff;font-size:15px;font-weight:900;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .medal{font-size:30px}
 .shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
@@ -452,6 +454,8 @@ function makeProblem(op, level){
     return {op, level, a, b, answer: a - b};
   }
   if (op === 'div'){
+    // ★1は「くくの ぎゃく」（わる数も こたえも 2〜9。56÷7 など）
+    if (level === 1){ const b = rnd(2, 9), q = rnd(2, 9); return {op, level, a: b * q, b, answer: q}; }
     const lo = digitRange(l)[0], hi = digitRange(l)[1];
     // まれに「÷1」か「こたえが1」を出す
     if (Math.random() < WEAK_DIV_RATE){
@@ -511,17 +515,23 @@ function makeChoices(p){
   return shuffle([ans].concat(out));
 }
 
-// --- さいきん出た問題を さける（たしざん・ひきざん・かけざん） ---
+// --- さいきん出た問題を さける（4つの 計算 すべて） ---
 // recent：その計算・段階で さいきん出た問題の key のならび（ほぞんして 次の回に わたす）
 const RECENT_MAX = 40;                                 // 問題が多い段階で おぼえておく数（およそ4回ぶん）
-function usesRecent(op){ return op === 'add' || op === 'sub' || op === 'mul'; }
-// 問題の種類が少ない段階は、ぜんぶ ならべて トランプのように くばる
+function usesRecent(op){ return op === 'add' || op === 'sub' || op === 'mul' || op === 'div'; }
+// ぜんぶ ならべられる段階は、トランプのように くばる（1周 ぜんぶ 出しきってから 2周目）
 function smallPool(op, level){
-  if (level !== 1) return null;
   const out = [];
-  if (op === 'add') for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) out.push({op, level, a, b, answer: a + b});
-  if (op === 'sub') for (let a = 2; a <= 9; a++) for (let b = 1; b < a; b++) out.push({op, level, a, b, answer: a - b});
-  if (op === 'mul') for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) out.push({op, level, a, b, answer: a * b}); // くくの 81もん
+  if (level === 1){
+    if (op === 'add') for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) out.push({op, level, a, b, answer: a + b});
+    if (op === 'sub') for (let a = 2; a <= 9; a++) for (let b = 1; b < a; b++) out.push({op, level, a, b, answer: a - b});
+    if (op === 'mul') for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) out.push({op, level, a, b, answer: a * b}); // くくの 81もん
+    if (op === 'div') for (let b = 2; b <= 9; b++) for (let q = 2; q <= 9; q++) out.push({op, level, a: b * q, b, answer: q}); // くくの ぎゃく 64もん
+  }
+  if (level === 2){
+    if (op === 'mul') for (let a = 10; a <= 99; a++) for (let b = 1; b <= 9; b++) out.push({op, level, a, b, answer: a * b}); // 2けた×1けた 810もん
+    if (op === 'div') for (let b = 2; b <= 9; b++) for (let q = Math.max(2, Math.ceil(10 / b)); q <= Math.floor(99 / b); q++) out.push({op, level, a: b * q, b, answer: q}); // 2けた÷1けた 164もん
+  }
   return out.length ? out : null;
 }
 
@@ -578,6 +588,9 @@ const OPS = {
   mul: {sym: '×', name: 'かけざん', say: 'かける', pic: '📦📦'},
   div: {sym: '÷', name: 'わりざん', say: 'わる',   pic: '🍽️🍽️'}
 };
+// つぎの だんかいが ひらく せいかいの かず（その だんかいで 1かいめで せいかいした 問題の ごうけい）
+const UNLOCK_NEED = {add: 50, sub: 50, mul: 200, div: 50};
+const lvLeft = (op, lv) => Math.max(0, UNLOCK_NEED[op] - (D.progress.lvCount[op + '-' + lv] | 0)); // あと なんもんで つぎが ひらくか
 const LV_SAMPLE = {1: ['5', '3'], 2: ['24', '3'], 3: ['24', '31'], 4: ['245', '31'], 5: ['245', '316']};
 /* ぴよの せいちょう → さんぽ → せかい いっしゅう（ほしの ごうけいで すすむ）
    min＝その だんかいに なる ほしの かず。kind：bird＝とりの すがた、place＝ちかくの いきさき、country＝くに、goal＝にっぽん（ゴール） */
@@ -803,6 +816,9 @@ function defaultData(){
     progress: {
       stars: 0,
       unlocked: {add: 1, sub: 1, mul: 1, div: 1},
+      // つぎの だんかいを ひらく ための せいかいの かず（計算・段階ごと。1かいめで せいかいした 問題だけ かぞえる）
+      lvCount: {},
+      unlockRule: 2,  // 2＝「せいかいの かずで ひらく」きまり。これが ない データは 1かいだけ ★1に もどす
       stats: {},
       review: [],
       stickers: [],
@@ -814,7 +830,7 @@ function defaultData(){
       // せかい クイズ：flag＝こっき、cap＝しゅと。deck・last・lastCh は おなじ もんだい・せんたくしが つづかない ための きろく
       quiz: {flag: quizStat(), cap: quizStat(), deck: {}, last: {}, lastCh: {}, notified: []},
       lastOpenDay: null,
-      recent: {},     // 計算・段階ごとに さいきん出た問題（たしざん・ひきざん）
+      recent: {},     // 計算・段階ごとに さいきん出た問題
       roundSeq: 0,    // あそんだ回の通し番号（おさらいを 1回 あけるため）
       counters: {totalCorrect: 0, maxStreak: 0, reviewCorrect: 0, missionAll: 0, perfect: 0, inputRounds: 0, choiceRounds: 0, hintUsed: 0, rounds: {add: 0, sub: 0, mul: 0, div: 0}}
     },
@@ -845,6 +861,11 @@ function migrate(obj){
   if (c0 && typeof c0.choiceRounds !== 'number'){
     const c = d.progress.counters;
     c.choiceRounds = Math.max(0, OP_KEYS.reduce((t, k) => t + (c.rounds[k] | 0), 0) - (c.inputRounds | 0));
+  }
+  // ひらきかたを「せいかいの かず」に かえた とき、ひらいていた だんかいは 1かいだけ ★1に もどし、かずは 0から かぞえる（ほし・シール・たびは そのまま）
+  if (isObj(obj.progress) && obj.progress.unlockRule !== 2){
+    OP_KEYS.forEach(k => { d.progress.unlocked[k] = 1; });
+    d.progress.lvCount = {}; d.progress.unlockRule = 2;
   }
   OP_KEYS.forEach(k => { d.progress.unlocked[k] = Math.min(5, Math.max(1, d.progress.unlocked[k] | 0)); });
   if (!OP_KEYS.some(k => d.settings.enabledOps[k])) d.settings.enabledOps.add = true;
@@ -1272,7 +1293,8 @@ function showLevels(){
     const cleared = s && s.best >= 0.8;
     rows += '<button class="lvl ' + (open ? '' : 'locked') + '" data-act="' + (open ? 'start' : 'locked') + '" data-arg="' + lv + '">' +
       '<span class="lvstars">' + '★'.repeat(lv) + '</span>' +
-      '<span class="lvdesc">' + LV_SAMPLE[lv][0] + ' ' + OPS[op].sym + ' ' + LV_SAMPLE[lv][1] + '</span>' +
+      '<span class="lvmain"><span class="lvdesc">' + LV_SAMPLE[lv][0] + ' ' + OPS[op].sym + ' ' + LV_SAMPLE[lv][1] + '</span>' +
+      (!open && lv === D.progress.unlocked[op] + 1 ? '<span class="lvleft">あと ' + lvLeft(op, lv - 1) + 'もん</span>' : '') + '</span>' +
       (open ? (cleared ? '<span class="medal">🏅</span>' : '') : '<span class="lock">🔒</span>') + '</button>';
   }
   render('<div style="--c:var(--' + op + ');display:contents">' + topbar({back: 'ops'}) +
@@ -1348,7 +1370,7 @@ function fitProb(){
 window.addEventListener('resize', () => { if (screen === 'question') fitProb(); });
 function sayProblem(){ const p = cur(); speak(p.a + ' ' + OPS[p.op].say + ' ' + p.b + ' は いくつ？'); }
 function hintAvailable(p){
-  if (p.op === 'div') return p.a <= 9;
+  if (p.op === 'div') return p.b <= 9 && p.answer <= 9;   // くくの ぎゃく（56÷7 など）まで
   if (p.op === 'add' || p.op === 'mul') return p.a <= 9 && p.b <= 9;
   if (p.op === 'sub') return p.a <= 9;
   return false;
@@ -1381,7 +1403,7 @@ function onCorrect(el){
   if (first){
     R.firstCorrect++; R.streak++;
     D.progress.counters.maxStreak = Math.max(D.progress.counters.maxStreak, R.streak);
-    if (!p.isReview) stat(p.op, p.level).correct++;
+    if (!p.isReview){ stat(p.op, p.level).correct++; const lk = p.op + '-' + p.level; D.progress.lvCount[lk] = (D.progress.lvCount[lk] | 0) + 1; }
     gain += p.isReview ? 2 : 1;
     if (R.streak > 0 && R.streak % 3 === 0) gain += 1;
     if (p.isReview){ reviewHit(p); D.progress.counters.reviewCorrect++; bumpMission('review', 1); }
@@ -1451,7 +1473,7 @@ function finishRound(){
   if (R.firstCorrect === n){ bonus = 5; D.progress.counters.perfect++; }
   if (!R.reviewMode){
     const s = stat(R.op, R.level); s.best = Math.max(s.best || 0, ratio);
-    if (R.firstCorrect >= Math.ceil(n * 0.8) && R.level === D.progress.unlocked[R.op] && R.level < 5){ D.progress.unlocked[R.op]++; unlocked = true; }
+    if (R.level === D.progress.unlocked[R.op] && R.level < 5 && lvLeft(R.op, R.level) === 0){ D.progress.unlocked[R.op]++; unlocked = true; }
     D.progress.counters.rounds[R.op]++;
   }
   if (R.mode === 'input') D.progress.counters.inputRounds++; else D.progress.counters.choiceRounds++;
@@ -1885,7 +1907,8 @@ const ACT = {
   pickOp: k => { SFX.tap(); sel.op = k; showLevels(); },
   mode: m => { SFX.tap(); D.progress.lastAnswerMode = m; save(); showLevels(); },
   start: lv => { SFX.tap(); startRound(sel.op, +lv, false); },
-  locked: (_, el) => { SFX.miss(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); speak('まえの だんかいで 8もん せいかい すると ひらくよ'); },
+  locked: (_, el) => { SFX.miss(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); const lv = +_, top = D.progress.unlocked[sel.op];
+    speak(lv === top + 1 ? 'まえの だんかいで あと ' + lvLeft(sel.op, top) + 'もん せいかい すると ひらくよ' : 'まえの だんかいが ひらいたら ちょうせん できるよ'); },
   review: () => { SFX.tap(); startRound(null, 0, true); },
   stickers: () => { SFX.tap(); showStickers(); },
   calendar: () => { SFX.tap(); calMonth = null; showCalendar(); },

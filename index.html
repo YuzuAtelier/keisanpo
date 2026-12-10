@@ -366,6 +366,16 @@ table.stats th:first-child,table.stats td:first-child{text-align:left}
 .mbox.parentbox{font-family:system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif}
 .mbox.parentbox .mt{font-size:19px}
 .mbox.parentbox .ms{font-size:15px;color:var(--ink)}
+/* おひっこしの おしらせ（旧 URL の移行期間だけ。2027-03-10 まで） */
+.movebar{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:64px;margin:0 0 8px;padding:10px 14px;border-radius:18px;
+  background:#FFF0D6;border:3px dashed var(--add);color:var(--ink);font-size:clamp(17px,4.8vw,20px);font-weight:900;line-height:1.35;cursor:pointer}
+.movebar small{font-size:15px;font-weight:800;color:var(--subink)}
+.mbox.parentbox:has(ol){max-height:calc(100dvh - 40px);overflow-y:auto}
+.mbox.parentbox:has(ol) .me{font-size:56px}
+.mbox.parentbox .ms:has(ol){text-align:left;line-height:1.7}
+.mbox.parentbox .ms ol{margin:6px 0;padding-left:1.3em}
+.mbox.parentbox .mbtns:has(> :nth-child(3)){flex-direction:column}
+.mbox.parentbox .mbtns:has(> :nth-child(3)) .btn{font-size:18px}
 .fly{position:fixed;font-size:40px;z-index:70;pointer-events:none;transition:transform .7s cubic-bezier(.5,-.3,.6,1),opacity .7s}
 .confetti{position:fixed;top:-20px;width:12px;height:18px;z-index:65;pointer-events:none;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -1122,6 +1132,7 @@ function showHome(){
   homeLineOnce = null;
   render(
     topbar({gear: true}) +
+    '<button class="movebar" data-act="moveInfo">🏠 けいさんぽは あたらしい ばしょに おひっこし します<small>おうちの ひとと いっしょに みてね</small></button>' +
     '<div class="hero"><div class="bubble" id="bubble">' + jp(line) + '</div>' +
     '<button class="chara" id="chara" data-act="chara" aria-label="ぴよ">' + charaPic + '</button>' +
     '<div class="where">' + esc(stage.n) + '</div>' +
@@ -1876,6 +1887,22 @@ function onSetting(el){
   else if (key in S) S[key] = el.checked;
   save();
 }
+/* おひっこしの おしらせ（旧 URL の移行期間だけ。2027-03-10 まで） */
+const MOVE_URL = 'https://math.kien-llc.com/';
+async function moveInfo(){
+  const v = await modal({parent: true, e: '🏠', title: 'けいさんぽは新しい住所に引っ越します',
+    sub: '<div>新しい住所：<b>math.kien-llc.com</b><br>この住所（今の画面）は <b>2027年3月10日</b> まで使えます。</div>' +
+      '<div style="margin-top:8px"><b>記録の引き継ぎ方</b></div>' +
+      '<ol><li>下の「記録を保存する」で、記録のファイル（JSON）を保存します。</li>' +
+      '<li>「新しいけいさんぽを開く」から開き、ホーム画面に追加し直します。</li>' +
+      '<li>新しいけいさんぽで右上の ⚙️ を3秒長押し（初回は暗証番号を決めます）→「読み込み」で、保存したファイルを選びます。</li>' +
+      '<li>記録が戻ったことを確かめてから、古いアイコンを削除してください。</li></ol>' +
+      '<div style="margin-bottom:6px">新しいけいさんぽは、記録を読み込むまで「はじめまして」から始まります。古い記録はこの住所に残っているので、消えません。</div>' +
+      '<div style="font-size:13px;color:#8A7A64">記録はこの端末の中だけにあり、どこにも送信されません。新しい住所は、けいさんぽの作者が代表を務める合同会社KIENのサイトです。</div>',
+    buttons: [{label: '📦 記録を保存する', value: 'save'}, {label: '🏠 新しいけいさんぽを開く', value: 'go', primary: true}, {label: 'とじる', value: false}]});
+  if (v === 'save'){ exportData(); await modal({parent: true, title: 'ファイルを保存しました', sub: '保存できたら、つぎは「新しいけいさんぽを開く」へ進んでください。'}); moveInfo(); }
+  else if (v === 'go') location.href = MOVE_URL;
+}
 function exportData(){
   const blob = new Blob([JSON.stringify(D, null, 2)], {type: 'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'keisanpo-backup-' + today() + '.json';
@@ -1910,6 +1937,7 @@ const ACT = {
   locked: (_, el) => { SFX.miss(); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); const lv = +_, top = D.progress.unlocked[sel.op];
     speak(lv === top + 1 ? 'まえの だんかいで あと ' + lvLeft(sel.op, top) + 'もん せいかい すると ひらくよ' : 'まえの だんかいが ひらいたら ちょうせん できるよ'); },
   review: () => { SFX.tap(); startRound(null, 0, true); },
+  moveInfo: () => { SFX.tap(); moveInfo(); },
   stickers: () => { SFX.tap(); showStickers(); },
   calendar: () => { SFX.tap(); calMonth = null; showCalendar(); },
   calPrev: () => { calMonth.m--; if (calMonth.m < 0){ calMonth.m = 11; calMonth.y--; } showCalendar(); },
